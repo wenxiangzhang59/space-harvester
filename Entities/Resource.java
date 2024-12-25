@@ -14,4 +14,10 @@ public class Resource extends Entity{
     public enum ResourceType{
         LABORIOUS, TIMED;
     }
+
+
+    public void collect() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'collect'");
+    }
 }
