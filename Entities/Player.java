@@ -5,9 +5,11 @@ import java.awt.Point;
 import core.Grid;
 
 public class Player extends Entity{
+    private Direction direction;
 
-    public Player(Point position) {
-        super(position);
+    public Player(Point startPosition, Direction startDirection) {
+        super(startPosition);
+        this.direction = startDirection;
     }
 
     public void move(int dx, int dy, int gridSize, Grid grid) {
