@@ -2,15 +2,29 @@ package core;
 
 import javax.swing.JFrame;
 
+import panels.GamePanel;
+
 public class GameView extends JFrame{
     private final GameModel model;
+    private final GamePanel gamePanel;
 
     public GameView(GameModel model) {
         this.model = model;
+        this.gamePanel = new GamePanel(model);
+
+        setTitle("Space Harvester");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setResizable(false);
+
+        add(gamePanel);
+        pack();
+        setLocationRelativeTo(null);
+        setVisible(true);
+        
     }
 
     public void updateView() {
-        System.out.println(model.getPlayer().getPosition());
+        gamePanel.repaint();
     }
     
 }
