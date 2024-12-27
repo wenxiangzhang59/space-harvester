@@ -1,8 +1,16 @@
 package core;
-public class GameView {
+
+import javax.swing.JFrame;
+
+public class GameView extends JFrame{
+    private final GameModel model;
 
     public GameView(GameModel model) {
-        //TODO Auto-generated constructor stub
+        this.model = model;
+    }
+
+    public void updateView() {
+        System.out.println(model.getPlayer().getPosition());
     }
     
 }

@@ -68,7 +68,7 @@ public class GameModel {
      * @param direction Direction to move
      */
     public void movePlayer(Direction direction) {
-        Player.setDirection(direction);
+        player.setDirection(direction);
         Point offset = direction.getOffset();
         player.move(offset.x, offset.y,  grid.getGridSize(), grid);
     }
