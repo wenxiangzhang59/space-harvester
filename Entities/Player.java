@@ -1,5 +1,6 @@
 package Entities;
 
+import java.awt.Graphics;
 import java.awt.Point;
 
 import core.Grid;
@@ -72,5 +73,11 @@ public class Player extends Entity {
      */
     public Direction getDirection() {
         return direction;
+    }
+
+    @Override
+    public void render(Graphics g) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'render'");
     }
 }
