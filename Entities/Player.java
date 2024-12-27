@@ -24,5 +24,10 @@ public class Player extends Entity{
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'setDirection'");
     }
+
+    public Direction getDirection() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getDirection'");
+    }
     
 }
