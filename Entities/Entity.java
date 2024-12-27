@@ -19,12 +19,19 @@ public abstract class Entity {
         UP, DOWN, LEFT, RIGHT;
 
         public Point getOffset() {
-            return switch (this) {
-                case UP -> new Point(0, -1);
-                case DOWN -> new Point(0, 1);
-                case LEFT -> new Point(-1, 0);
-                case RIGHT -> new Point(1, 0);
-            };
+            switch (this) {
+                case UP:
+                    return new Point(0, -1);
+                case DOWN:
+                    return new Point(0, 1);
+                case LEFT:
+                    return new Point(-1, 0);
+                case RIGHT:
+                    return new Point(1, 0);
+                default:
+                    throw new IllegalStateException("Unexpected value: " + this);
+            }
         }
+        
     }
 }
