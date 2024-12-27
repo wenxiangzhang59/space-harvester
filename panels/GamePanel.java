@@ -6,6 +6,7 @@ import java.awt.Graphics;
 
 import javax.swing.JPanel;
 
+import Entities.Entity;
 import core.GameModel;
 
 public class GamePanel extends JPanel{
@@ -27,5 +28,11 @@ public class GamePanel extends JPanel{
             g.drawLine(i * 50, 0, i * 50, gridSize * 50);
             g.drawLine(0, i * 50, gridSize * 50, i * 50);
         }
+
+        // Draw entities
+        for (Entity entity : model.getGrid().getAllEntities()) {
+            entity.render(g);
+        }
+
     }
 }

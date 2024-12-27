@@ -1,5 +1,6 @@
 package Entities;
 
+import java.awt.Graphics;
 import java.awt.Point;
 
 public abstract class Entity {
@@ -34,4 +35,6 @@ public abstract class Entity {
         }
         
     }
+
+    public abstract void render(Graphics g);
 }
