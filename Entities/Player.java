@@ -4,34 +4,73 @@ import java.awt.Point;
 
 import core.Grid;
 
-public class Player extends Entity{
+/**
+ * The Player class represents a player in the game. The player has a position and a direction,
+ * and can move within the grid. The class provides methods for moving the player and retrieving
+ * or changing the player's direction.
+ * 
+ * @author Wenxiang Zhang
+ */
+public class Player extends Entity {
+    // The direction the player is facing
     private Direction direction;
 
+    /**
+     * Constructs a Player with a given starting position and direction.
+     * 
+     * @param startPosition The starting position of the player
+     * @param startDirection The starting direction the player is facing
+     */
     public Player(Point startPosition, Direction startDirection) {
         super(startPosition);
         this.direction = startDirection;
     }
 
+    /**
+     * Moves the player by the specified amounts along the x and y axes,
+     * constrained by the grid size. The player can only move to an empty
+     * space within the grid.
+     * 
+     * @param dx The change in the x direction (horizontal movement)
+     * @param dy The change in the y direction (vertical movement)
+     * @param gridSize The size of the grid (used to constrain movement)
+     * @param grid The grid object used to check if the target space is empty
+     */
     public void move(int dx, int dy, int gridSize, Grid grid) {
         int newX = position.x + dx;
         int newY = position.y + dy;
         Point newPoint = new Point(newX, newY);
-        //checks if point in grid and target bloc is empty
+        
+        // Check if the new position is within the grid bounds and if the target block is empty
         if (newX >= 0 && newX < gridSize && newY >= 0 && newY < gridSize && grid.getEntityAt(newPoint) == null) {
             position.setLocation(newX, newY);
         }
     }
 
+    /**
+     * Returns the current position of the player.
+     * 
+     * @return The player's current position as a Point object
+     */
     public Point getPosition() {
         return this.position;
     }
 
+    /**
+     * Sets the direction the player is facing.
+     * 
+     * @param direction The new direction to set for the player
+     */
     public void setDirection(Direction direction) {
         this.direction = direction;
     }
 
+    /**
+     * Returns the current direction the player is facing.
+     * 
+     * @return The player's current direction
+     */
     public Direction getDirection() {
         return direction;
     }
-    
 }
