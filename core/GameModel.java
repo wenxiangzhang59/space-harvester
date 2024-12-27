@@ -30,6 +30,7 @@ public class GameModel {
     public GameModel(Grid grid, Player player) {
         this.grid = grid;
         this.player = player;
+        grid.addEntity(player);
     }
 
     /**
