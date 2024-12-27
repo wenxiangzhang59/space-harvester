@@ -3,6 +3,7 @@ import Entities.Entity.Direction;
 
 import java.awt.Point;
 
+import Entities.Entity;
 import Entities.Player;
 import Entities.Resource;
 
@@ -57,15 +58,31 @@ public class GameModel {
      * @param dy The change in the y direction (vertical movement)
      */
     public void movePlayer(int dx, int dy) {
-        player.move(dx, dy, grid.getGridSize());
+        player.move(dx, dy, grid.getGridSize(), grid);
     }
 
-    public movePlayer(Direction direction) {
+    /**
+     * Moves the player according to the given Direction
+     * The movement is constrained by the grid size.
+     * 
+     * @param direction Direction to move
+     */
+    public void movePlayer(Direction direction) {
         Player.setDirection(direction);
         Point offset = direction.getOffset();
         player.move(offset.x, offset.y,  grid.getGridSize(), grid);
     }
     
+    /**
+     * Gets the entity in player's current facing direction
+     * 
+     * @return the entity in player's current facing direction
+     */
+    public Entity getEntityInDirection() {
+        Point offset = player.getDirection().getOffset();
+        Point targetPosition = new Point(player.getPosition().x + offset.x, player.getPosition().y + offset.y);
+        return grid.getEntityAt(targetPosition);
+    }
 
     /**
      * Collects the specified resource, if it is not null.
