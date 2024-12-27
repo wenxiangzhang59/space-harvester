@@ -22,7 +22,6 @@ public class GameController {
          public void keyPressed(KeyEvent e) {
             switch (e.getKeyCode()) {
                 case KeyEvent.VK_UP:
-                    System.out.println("UP*");
                     model.movePlayer(Direction.UP);
                     break;
                 case KeyEvent.VK_DOWN:
@@ -52,14 +51,12 @@ public class GameController {
         
         @Override
         public void keyTyped(KeyEvent e) {
-            // Method not implemented yet
-            throw new UnsupportedOperationException("Unimplemented method 'keyTyped'");
+            //throw new UnsupportedOperationException("Unimplemented method 'keyTyped'");
         }
 
         @Override
         public void keyReleased(KeyEvent e) {
-            // Method not implemented yet
-            throw new UnsupportedOperationException("Unimplemented method 'keyReleased'");
+            //throw new UnsupportedOperationException("Unimplemented method 'keyReleased'");
         }
     }
 }

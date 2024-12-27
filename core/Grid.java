@@ -31,7 +31,7 @@ public class Grid {
         this.entities = new HashMap<>();
         
         // Generate resources to populate the grid
-        generateResources();
+        //generateResources();
     }
 
     /**
@@ -82,9 +82,8 @@ public class Grid {
      * @return The entity at the specified position (not implemented)
      * @throws UnsupportedOperationException if the method is called
      */
-    public Entity getEntityAt(Object position) {
-        // This method is not yet implemented, throws an exception
-        throw new UnsupportedOperationException("Unimplemented method 'getResourceAt'");
+    public Entity getEntityAt(Point position) {
+        return entities.get(position);
     }
 
     /**

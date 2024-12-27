@@ -17,7 +17,7 @@ public class SpaceHarvester {
 
             GameModel model = new GameModel(grid, player);
             GameView view = new GameView(model);
-            GameController controller = new GameController(model, view);
+            new GameController(model, view);
         });
     }
 
