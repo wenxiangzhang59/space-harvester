@@ -1,3 +1,8 @@
+package core;
+import Entities.Entity.Direction;
+
+import java.awt.Point;
+
 import Entities.Player;
 import Entities.Resource;
 
@@ -55,17 +60,12 @@ public class GameModel {
         player.move(dx, dy, grid.getGridSize());
     }
 
-    /**
-     * Retrieves the resource located at the player's current position.
-     * This method is not yet implemented.
-     * 
-     * @return The resource at the player's current position (not implemented)
-     * @throws UnsupportedOperationException If the method is called before implementation
-     */
-    public Resource getResourceAtPlayer() {
-        //TODO: Implement logic to return the resource at the player's position
-        throw new UnsupportedOperationException("Unimplemented method getEntityAtPlayer");
+    public movePlayer(Direction direction) {
+        Player.setDirection(direction);
+        Point offset = direction.getOffset();
+        player.move(offset.x, offset.y,  grid.getGridSize(), grid);
     }
+    
 
     /**
      * Collects the specified resource, if it is not null.
