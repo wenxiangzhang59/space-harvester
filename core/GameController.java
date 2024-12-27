@@ -35,12 +35,16 @@ public class GameController {
                 default:
                     break;
             }
+            view.updateView();
+
         }
 
         private void handleInteraction() {
-            // Implement your interaction logic here
+            //TODO
+            throw new UnsupportedOperationException("Unimplemented method handleInteraction");
         }
 
+        
         @Override
         public void keyTyped(KeyEvent e) {
             // Method not implemented yet
