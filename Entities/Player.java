@@ -13,23 +13,25 @@ public class Player extends Entity{
     }
 
     public void move(int dx, int dy, int gridSize, Grid grid) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'move'");
+        int newX = position.x + dx;
+        int newY = position.y + dy;
+        Point newPoint = new Point(newX, newY);
+        //checks if point in grid and target bloc is empty
+        if (newX >= 0 && newX < gridSize && newY >= 0 && newY < gridSize && grid.getEntityAt(newPoint) == null) {
+            position.setLocation(newX, newY);
+        }
     }
 
     public Point getPosition() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getPosition'");
+        return this.position;
     }
 
-    public static void setDirection(Direction direction) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'setDirection'");
+    public void setDirection(Direction direction) {
+        this.direction = direction;
     }
 
     public Direction getDirection() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getDirection'");
+        return direction;
     }
     
 }
