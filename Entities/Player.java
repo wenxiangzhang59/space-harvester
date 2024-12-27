@@ -1,5 +1,6 @@
 package Entities;
 
+import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Point;
 
@@ -77,7 +78,14 @@ public class Player extends Entity {
 
     @Override
     public void render(Graphics g) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'render'");
+        g.setColor(Color.RED);
+        g.fillOval(position.x * 50 + 5, position.y * 50 + 5, 40, 40);
+    
+        // Draw player direction indicator
+        g.setColor(Color.YELLOW);
+        Point offset = direction.getOffset();
+        int centerX = position.x*50 + 25;
+        int centerY = position.y * 50 + 25;
+        g.drawLine(centerX, centerY, centerX + offset.x * 20, centerY + offset.y * 20);
     }
 }
