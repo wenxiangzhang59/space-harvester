@@ -10,7 +10,7 @@ public class GameView extends JFrame{
 
     public GameView(GameModel model) {
         this.model = model;
-        this.gamePanel = new GamePanel(model);
+        this.gamePanel = new GamePanel(this.model);
 
         setTitle("Space Harvester");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
