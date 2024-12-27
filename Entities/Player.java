@@ -2,13 +2,15 @@ package Entities;
 
 import java.awt.Point;
 
+import core.Grid;
+
 public class Player extends Entity{
 
     public Player(Point position) {
         super(position);
     }
 
-    public void move(int dx, int dy, int gridSize) {
+    public void move(int dx, int dy, int gridSize, Grid grid) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'move'");
     }
@@ -16,6 +18,11 @@ public class Player extends Entity{
     public Point getPosition() {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'getPosition'");
+    }
+
+    public static void setDirection(Direction direction) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setDirection'");
     }
     
 }

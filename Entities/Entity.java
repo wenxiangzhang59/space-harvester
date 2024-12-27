@@ -14,4 +14,17 @@ public abstract class Entity {
         return position;
     }
 
+    // Direction Enum
+    public enum Direction {
+        UP, DOWN, LEFT, RIGHT;
+
+        public Point getOffset() {
+            return switch (this) {
+                case UP -> new Point(0, -1);
+                case DOWN -> new Point(0, 1);
+                case LEFT -> new Point(-1, 0);
+                case RIGHT -> new Point(1, 0);
+            };
+        }
+    }
 }
