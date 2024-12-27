@@ -26,6 +26,5 @@ public class Resource extends Entity{
     @Override
     public void render(Graphics g) {
         // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'render'");
     }
 }
