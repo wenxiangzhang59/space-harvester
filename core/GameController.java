@@ -90,16 +90,37 @@ public class GameController {
 
         }
 
-        private void handleTimedResource(TimedResource resource){}
+        private void handleTimedResource(TimedResource resource){
+            if (!resource.isAvailable()) {
+                JOptionPane.showMessageDialog(view, "Resource us cooling down");
+                return;
+            } else if (resource.isReadyToCollect()) {
+                resource.collect();
+                JOptionPane.showMessageDialog(view, "Resource collected! Cooling down...");
+                view.updateView();
+                return;
+            }
+
+            resource.startCollection();
+
+            Timer timer = new Timer(30, e -> {
+                resource.incrementProgress();
+                if (resource.getProgress() >= 100) {
+                    ((Timer) e.getSource()).stop();
+                    resource.stopCollection();
+                    resource.markReadyToCollect();
+                    view.updateView();
+                } else {
+                    view.updateView();
+                }
+            });
+            timer.start();
+        }
         
         @Override
-        public void keyTyped(KeyEvent e) {
-            //throw new UnsupportedOperationException("Unimplemented method 'keyTyped'");
-        }
+        public void keyTyped(KeyEvent e) {}
 
         @Override
-        public void keyReleased(KeyEvent e) {
-            //throw new UnsupportedOperationException("Unimplemented method 'keyReleased'");
-        }
+        public void keyReleased(KeyEvent e) {}
     }
 }
