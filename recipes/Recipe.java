@@ -26,4 +26,9 @@ public abstract class Recipe {
     }
 
     public abstract boolean isInstantaneous();
+
+    public int getDuration() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getDuration'");
+    }
 }

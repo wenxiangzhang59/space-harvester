@@ -12,6 +12,7 @@ import Entities.Entity.Direction;
 import Entities.Resources.LaboriousResource;
 import Entities.Resources.TimedResource;
 import inventory.InventoryView;
+import recipes.RecipeManager;
 
 public class GameController {
     private final GameModel model;
@@ -26,7 +27,7 @@ public class GameController {
         view.setFocusable(true);
         view.requestFocusInWindow();
     }
-    
+
     class KeyHandler implements KeyListener {
         @Override
         public void keyPressed(KeyEvent e) {
@@ -37,7 +38,8 @@ public class GameController {
                 case KeyEvent.VK_RIGHT -> model.movePlayer(Direction.RIGHT);
                 case KeyEvent.VK_SPACE -> handleInteraction();
                 case KeyEvent.VK_I -> toggleInventoryView();
-                default -> {}
+                default -> {
+                }
             }
             view.updateView();
         }
@@ -46,15 +48,15 @@ public class GameController {
          * Toggles the inventory view when 'I' is pressed.
          */
 
-         //TODO
+        // TODO
         private void toggleInventoryView() {
             if (inventoryView == null || !inventoryView.isVisible()) {
                 // Open inventory view
-                inventoryView = new InventoryView(model.getPlayer().getInventory());
+                inventoryView = new InventoryView(model.getPlayer().getInventory(), RecipeManager.createRecipes());
             } else {
                 // Close inventory view
                 inventoryView.dispose();
-                inventoryView = null; 
+                inventoryView = null;
             }
         }
 
@@ -63,7 +65,7 @@ public class GameController {
          */
         private void handleInteraction() {
             Entity entity = model.getEntityInDirection();
-            
+
             if (entity instanceof Resource resource) {
                 if (resource instanceof LaboriousResource laboriousResource) {
                     handleLaboriousResource(laboriousResource);
@@ -136,11 +138,13 @@ public class GameController {
 
             timer.start();
         }
-        
-        @Override
-        public void keyTyped(KeyEvent e) {}
 
         @Override
-        public void keyReleased(KeyEvent e) {}
+        public void keyTyped(KeyEvent e) {
+        }
+
+        @Override
+        public void keyReleased(KeyEvent e) {
+        }
     }
 }
