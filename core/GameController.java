@@ -16,7 +16,7 @@ import inventory.InventoryView;
 public class GameController {
     private final GameModel model;
     private final GameView view;
-    private InventoryView inventoryView; //Tracks the inventory view
+    private InventoryView inventoryView; // Tracks the inventory view
 
     public GameController(GameModel model, GameView view) {
         this.model = model;
@@ -28,67 +28,59 @@ public class GameController {
     }
     
     class KeyHandler implements KeyListener {
-         public void keyPressed(KeyEvent e) {
+        @Override
+        public void keyPressed(KeyEvent e) {
             switch (e.getKeyCode()) {
-                case KeyEvent.VK_UP:
-                    model.movePlayer(Direction.UP);
-                    break;
-                case KeyEvent.VK_DOWN:
-                    model.movePlayer(Direction.DOWN);
-                    break;
-                case KeyEvent.VK_LEFT:
-                    model.movePlayer(Direction.LEFT);
-                    break;
-                case KeyEvent.VK_RIGHT:
-                    model.movePlayer(Direction.RIGHT);
-                    break;
-                case KeyEvent.VK_SPACE:
-                    handleInteraction();
-                    break;
-                case KeyEvent.VK_I:
-                    toggleInventoryView();
-                    break;
-                default:
-                    break;
+                case KeyEvent.VK_UP -> model.movePlayer(Direction.UP);
+                case KeyEvent.VK_DOWN -> model.movePlayer(Direction.DOWN);
+                case KeyEvent.VK_LEFT -> model.movePlayer(Direction.LEFT);
+                case KeyEvent.VK_RIGHT -> model.movePlayer(Direction.RIGHT);
+                case KeyEvent.VK_SPACE -> handleInteraction();
+                case KeyEvent.VK_I -> toggleInventoryView();
+                default -> {}
             }
             view.updateView();
-
         }
 
+        /**
+         * Toggles the inventory view when 'I' is pressed.
+         */
 
-        //TODO: Fix the problem of not being able to close the inventory with I
+         //TODO
         private void toggleInventoryView() {
             if (inventoryView == null || !inventoryView.isVisible()) {
                 // Open inventory view
                 inventoryView = new InventoryView(model.getPlayer().getInventory());
             } else {
                 // Close inventory view
-                inventoryView.setVisible(false);
                 inventoryView.dispose();
                 inventoryView = null; 
             }
         }
-        
-        
-        
 
+        /**
+         * Handles interaction with the entity in front of the player.
+         */
         private void handleInteraction() {
             Entity entity = model.getEntityInDirection();
             
             if (entity instanceof Resource resource) {
-                if (resource instanceof LaboriousResource) {
-                    handleLaboriousResource((LaboriousResource) resource);
-                } else if (resource instanceof TimedResource) {
-                    handleTimedResource((TimedResource) resource);
+                if (resource instanceof LaboriousResource laboriousResource) {
+                    handleLaboriousResource(laboriousResource);
+                } else if (resource instanceof TimedResource timedResource) {
+                    handleTimedResource(timedResource);
                 }
             } else {
                 JOptionPane.showMessageDialog(view, "No interactable entity ahead!");
             }
         }
 
-        private void handleLaboriousResource(LaboriousResource resource){
+        /**
+         * Handles the collection of a LaboriousResource.
+         */
+        private void handleLaboriousResource(LaboriousResource resource) {
             if (!resource.isAvailable()) {
-                JOptionPane.showMessageDialog(view, "Resource us cooling down");
+                JOptionPane.showMessageDialog(view, "Resource is cooling down!");
                 return;
             }
 
@@ -97,11 +89,14 @@ public class GameController {
 
             Timer timer = new Timer(30, e -> {
                 resource.incrementProgress();
-                if (resource.getProgress() >= 100) {
+                if (resource.getProgress() >= resource.getCollectionTime()) {
                     ((Timer) e.getSource()).stop();
+
+                    model.getPlayer().getInventory().addResource(resource.getInventoryName(), 1);
+                    JOptionPane.showMessageDialog(view, "Collected: " + resource.getInventoryName());
                     resource.collect();
-                    model.getPlayer().setBlocked(false);
                     resource.stopCollection();
+                    model.getPlayer().setBlocked(false);
                     view.updateView();
                 } else {
                     view.updateView();
@@ -109,12 +104,14 @@ public class GameController {
             });
 
             timer.start();
-
         }
 
-        private void handleTimedResource(TimedResource resource){
+        /**
+         * Handles the collection of a TimedResource.
+         */
+        private void handleTimedResource(TimedResource resource) {
             if (!resource.isAvailable()) {
-                JOptionPane.showMessageDialog(view, "Resource us cooling down");
+                JOptionPane.showMessageDialog(view, "Resource is cooling down!");
                 return;
             } else if (resource.isReadyToCollect()) {
                 resource.collect();
@@ -127,7 +124,7 @@ public class GameController {
 
             Timer timer = new Timer(30, e -> {
                 resource.incrementProgress();
-                if (resource.getProgress() >= 100) {
+                if (resource.getProgress() >= resource.getCollectionTime()) {
                     ((Timer) e.getSource()).stop();
                     resource.stopCollection();
                     resource.markReadyToCollect();
@@ -136,6 +133,7 @@ public class GameController {
                     view.updateView();
                 }
             });
+
             timer.start();
         }
         
