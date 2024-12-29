@@ -3,7 +3,13 @@ package core;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 
+import javax.swing.JOptionPane;
+
+import Entities.Entity;
+import Entities.Resource;
 import Entities.Entity.Direction;
+import Entities.Resources.LaboriousResource;
+import Entities.Resources.TimedResource;
 
 public class GameController {
     private final GameModel model;
@@ -44,10 +50,21 @@ public class GameController {
         }
 
         private void handleInteraction() {
-            //TODO
-            throw new UnsupportedOperationException("Unimplemented method handleInteraction");
+            Entity entity = model.getEntityInDirection();
+            
+            if (entity instanceof Resource resource) {
+                if (resource instanceof LaboriousResource) {
+                    handleLaboriousResource((LaboriousResource) resource);
+                } else if (resource instanceof TimedResource) {
+                    handleTimedResource((TimedResource) resource);
+                }
+            } else {
+                JOptionPane.showMessageDialog(view, "No interactable entity ahead!");
+            }
         }
 
+        private void handleLaboriousResource(LaboriousResource resource){}
+        private void handleTimedResource(TimedResource resource){}
         
         @Override
         public void keyTyped(KeyEvent e) {
