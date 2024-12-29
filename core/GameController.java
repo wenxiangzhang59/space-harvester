@@ -11,6 +11,7 @@ import Entities.Resource;
 import Entities.Entity.Direction;
 import Entities.Resources.LaboriousResource;
 import Entities.Resources.TimedResource;
+import inventory.InventoryView;
 
 public class GameController {
     private final GameModel model;
@@ -42,6 +43,9 @@ public class GameController {
                     break;
                 case KeyEvent.VK_SPACE:
                     handleInteraction();
+                    break;
+                case KeyEvent.VK_I:
+                    new InventoryView(model.getPlayer().getInventory()); // Open inventory
                     break;
                 default:
                     break;
