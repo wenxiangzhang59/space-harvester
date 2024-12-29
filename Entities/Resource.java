@@ -5,10 +5,17 @@ import java.awt.Point;
 public abstract class Resource extends Entity{
     protected boolean isAvailable = true;
     protected boolean isBeingCollected = false;
-    protected int progress = 0;
+    protected int progress = 0; // Collcetion Progress
 
-    public Resource(Point position) {
+    protected String inventoryName; //Name to be used in inventory
+    protected int collectionTime; //Time to collect the resources
+    protected long cooldownDuration; // Cooldown time for the resources
+
+    public Resource(Point position, String inventoryName, int collectionTime, long cooldownDuration) {
         super(position);
+        this.inventoryName = inventoryName;
+        this.collectionTime = collectionTime;
+        this.cooldownDuration = cooldownDuration;
     }
 
 
