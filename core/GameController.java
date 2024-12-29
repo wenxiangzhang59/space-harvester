@@ -4,6 +4,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 
 import javax.swing.JOptionPane;
+import javax.swing.Timer;
 
 import Entities.Entity;
 import Entities.Resource;
@@ -63,7 +64,32 @@ public class GameController {
             }
         }
 
-        private void handleLaboriousResource(LaboriousResource resource){}
+        private void handleLaboriousResource(LaboriousResource resource){
+            if (!resource.isAvailable()) {
+                JOptionPane.showMessageDialog(view, "Resource us cooling down");
+                return;
+            }
+
+            model.getPlayer().setBlocked(true);
+            resource.startCollection();
+
+            Timer timer = new Timer(30, e -> {
+                resource.incrementProgress();
+                if (resource.getProgress() >= 100) {
+                    ((Timer) e.getSource()).stop();
+                    resource.collect();
+                    model.getPlayer().setBlocked(false);
+                    resource.stopCollection();
+                    view.updateView();
+                } else {
+                    view.updateView();
+                }
+            });
+
+            timer.start();
+
+        }
+
         private void handleTimedResource(TimedResource resource){}
         
         @Override
