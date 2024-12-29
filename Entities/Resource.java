@@ -16,9 +16,15 @@ public abstract class Resource extends Entity{
         return isAvailable;
     }
 
+    public boolean isBeingCollected() {
+        return isBeingCollected;
+    }
+
     public void startCollection() {
-        isBeingCollected = true;
-        progress = 0;
+        if (!isBeingCollected) {
+            isBeingCollected = true;
+            progress = 0;
+        }
     }
 
     public void stopCollection() {
