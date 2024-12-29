@@ -20,7 +20,7 @@ public abstract class Resource extends Entity{
         this.cooldownDuration = cooldownDuration;
     }
 
-    public String getInvetoryName() {
+    public String getInventoryName() {
         return inventoryName;
     }
 
