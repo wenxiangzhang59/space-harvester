@@ -1,5 +1,6 @@
 package Entities.Resources;
 
+import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Point;
 
@@ -11,6 +12,6 @@ public class OreResource extends LaboriousResource{
     
     @Override
     public void render(Graphics g) {
-        renderProgressBar(g);
+        renderLaboriousResource(g, new Color(128, 64, 0));
     }
 }
