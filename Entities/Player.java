@@ -16,6 +16,8 @@ import core.Grid;
 public class Player extends Entity {
     // The direction the player is facing
     private Direction direction;
+    // Indicates wether the player can move(like collecting laborious resources)
+    private boolean isBlocked;
 
     /**
      * Constructs a Player with a given starting position and direction.
@@ -56,6 +58,24 @@ public class Player extends Entity {
      */
     public Point getPosition() {
         return this.position;
+    }
+
+    /**
+     * Returns the block state of the player.
+     * 
+     * @return The player's current block state
+     */
+    public boolean isBlocked() {
+        return isBlocked;
+    }
+
+    /**
+     * Sets the block state of the player
+     * 
+     * @param direction The new block state to set for the player
+     */
+    public void setBlocked(boolean blocked) {
+        this.isBlocked = blocked;
     }
 
     /**
