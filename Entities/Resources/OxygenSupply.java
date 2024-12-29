@@ -4,7 +4,7 @@ import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Point;
 
-public class OxygenSupply extends TimedResource{
+public class OxygenSupply extends TimedResource {
     public OxygenSupply(Point position) {
         super(position, "Oxygen", 80, 2500);
     }

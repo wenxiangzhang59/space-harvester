@@ -116,27 +116,35 @@ public class GameController {
          * Handles the collection of a TimedResource.
          */
         private void handleTimedResource(TimedResource resource) {
+            // Check if the resource is in cooldown
             if (!resource.isAvailable()) {
-                JOptionPane.showMessageDialog(view, "Resource is cooling down!");
+                JOptionPane.showMessageDialog(view, "Resource is cooling down! " +
+                        "Wait " + (resource.getRemainingCooldown() / 1000) + " seconds.");
                 return;
-            } else if (resource.isReadyToCollect()) {
+            }
+
+            // Check if the resource is ready to collect
+            if (resource.isReadyToCollect()) {
                 resource.collect();
-                JOptionPane.showMessageDialog(view, "Resource collected! Cooling down...");
+                model.getPlayer().getInventory().addResource(resource.getInventoryName(), 1);
+                JOptionPane.showMessageDialog(view, "Collected: " + resource.getInventoryName());
                 view.updateView();
                 return;
             }
 
+            // Start the collection process
             resource.startCollection();
 
+            // Progress bar timer
             Timer timer = new Timer(30, e -> {
                 resource.incrementProgress();
                 if (resource.getProgress() >= resource.getCollectionTime()) {
                     ((Timer) e.getSource()).stop();
-                    resource.stopCollection();
 
-                    model.getPlayer().getInventory().addResource(resource.getInventoryName(), 1);
-                    JOptionPane.showMessageDialog(view, "Collected: " + resource.getInventoryName());
+                    // Mark resource ready to collect
+                    resource.stopCollection();
                     resource.markReadyToCollect();
+                    JOptionPane.showMessageDialog(view, "Resource is ready to collect!");
                     view.updateView();
                 } else {
                     view.updateView();
