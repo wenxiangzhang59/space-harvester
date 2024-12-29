@@ -33,7 +33,7 @@ public class Player extends Entity {
     /**
      * Moves the player by the specified amounts along the x and y axes,
      * constrained by the grid size. The player can only move to an empty
-     * space within the grid.
+     * space within the grid if he is not blocked.
      * 
      * @param dx The change in the x direction (horizontal movement)
      * @param dy The change in the y direction (vertical movement)
@@ -41,6 +41,8 @@ public class Player extends Entity {
      * @param grid The grid object used to check if the target space is empty
      */
     public void move(int dx, int dy, int gridSize, Grid grid) {
+        if (isBlocked)return;
+
         int newX = position.x + dx;
         int newY = position.y + dy;
         Point newPoint = new Point(newX, newY);
@@ -79,11 +81,12 @@ public class Player extends Entity {
     }
 
     /**
-     * Sets the direction the player is facing.
+     * Sets the direction the player is facing if he's not blocked.
      * 
      * @param direction The new direction to set for the player
      */
     public void setDirection(Direction direction) {
+        if (isBlocked) return;
         this.direction = direction;
     }
 
