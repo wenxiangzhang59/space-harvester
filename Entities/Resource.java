@@ -1,30 +1,42 @@
 package Entities;
 
-import java.awt.Graphics;
 import java.awt.Point;
 
-public class Resource extends Entity{
-    private final ResourceType type;
+abstract class Resource extends Entity{
+    protected boolean isAvailable = true;
+    protected boolean isBeingCollected = false;
+    protected int progress = 0;
 
-    public Resource(Point position, ResourceType type) {
+    public Resource(Point position) {
         super(position);
-        this.type = type;
     }
 
 
-    public enum ResourceType{
-        LABORIOUS, TIMED;
+    public boolean isAvailable() {
+        return isAvailable;
     }
 
-
-    public void collect() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'collect'");
+    public void startCollection() {
+        isBeingCollected = true;
+        progress = 0;
     }
 
-
-    @Override
-    public void render(Graphics g) {
-        // TODO Auto-generated method stub
+    public void stopCollection() {
+        isBeingCollected = false;
     }
+
+    public void incrementProgress() {
+        if (isBeingCollected) {
+            progress += 1;
+        }
+    }
+
+    public int getProgress() {
+        return progress;
+    }
+    
+    public abstract void collect();
+    
+        
+    
 }
