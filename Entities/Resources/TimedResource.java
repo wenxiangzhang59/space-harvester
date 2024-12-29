@@ -49,8 +49,18 @@ public class TimedResource extends Resource{
 
     @Override
     public void render(Graphics g) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'render'");
+        g.setColor(isAvailable ? Color.GREEN : Color.GRAY);
+        g.fillRect(position.x * 50 + 10, position.y * 50 + 10, 30, 30);
+
+        if (isBeingCollected) {
+            g.setColor(Color.YELLOW);
+            g.fillRect(position.x * 50 + 10, position.y * 50 + 5, progress / 3, 5);
+            g.setColor(Color.BLACK);
+            g.drawRect(position.x * 50 + 10, position.y * 50 + 5, 30, 5);
+        } else if (isReadyToCollect) {
+            g.setColor(Color.ORANGE);
+            g.drawRect(position.x * 50 + 10, position.y * 50 + 10, 30, 30);
+        }
     }
 
 
