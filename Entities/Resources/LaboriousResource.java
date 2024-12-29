@@ -9,8 +9,8 @@ import Entities.Resource;
 public class LaboriousResource extends Resource{
     private static final int COLLECTION_TIME = 100;
 
-    public LaboriousResource(Point position) {
-        super(position);
+    public LaboriousResource(Point position, String inventoryName, int collectionTime, long cooldownDuration) {
+        super(position, inventoryName, collectionTime, cooldownDuration);
     }
 
     @Override
@@ -18,6 +18,12 @@ public class LaboriousResource extends Resource{
         isAvailable = false;
         isBeingCollected = false;
         progress = 0;
+    }
+
+    public void renderLaboriousResource(Graphics g, Color availableColor) {
+        g.setColor(isAvailable ? availableColor : Color.GRAY); // Gray when unavailable
+        g.fillRect(position.x * 50 + 10, position.y * 50 + 10, 30, 30);
+        renderProgressBar(g);
     }
 
     @Override

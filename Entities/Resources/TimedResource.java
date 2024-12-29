@@ -11,8 +11,8 @@ public class TimedResource extends Resource{
     private long cooldownEndTime;
     private static final long COOLDOWN_DURATION = 3000;
 
-    public TimedResource(Point position) {
-        super(position);
+    public TimedResource(Point position, String inventoryName, int collectionTime, long cooldownDuration) {
+        super(position, inventoryName, collectionTime, cooldownDuration);
     }
 
 
