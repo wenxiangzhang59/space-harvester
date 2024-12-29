@@ -52,7 +52,7 @@ public class TimedResource extends Resource {
 
     public void renderTimedResource(Graphics g, Color availableColor) {
         // Draw the resource with different colors based on state
-        if (isAvailable) {
+        if (isAvailable()) {
             g.setColor(availableColor);
         } else if (isReadyToCollect) {
             g.setColor(Color.ORANGE); // Highlight when ready to collect
@@ -62,12 +62,12 @@ public class TimedResource extends Resource {
         g.fillRect(position.x * 50 + 10, position.y * 50 + 10, 30, 30);
 
         // Draw overlay symbols for different states
-        if (!isAvailable) {
+        if (!isAvailable()) {
             // Draw an X for cooldown
             g.setColor(Color.RED);
             g.drawLine(position.x * 50 + 10, position.y * 50 + 10, position.x * 50 + 40, position.y * 50 + 40);
             g.drawLine(position.x * 50 + 40, position.y * 50 + 10, position.x * 50 + 10, position.y * 50 + 40);
-        } else if (isReadyToCollect) {
+        } else if (isReadyToCollect()) {
             // Draw a checkmark for ready-to-collect
             g.setColor(Color.GREEN);
             g.drawLine(position.x * 50 + 15, position.y * 50 + 25, position.x * 50 + 20, position.y * 50 + 35);
