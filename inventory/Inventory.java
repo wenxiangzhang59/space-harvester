@@ -3,6 +3,8 @@ package inventory;
 import java.util.HashMap;
 import java.util.Map;
 
+import recipes.Recipe;
+
 public class Inventory {
     private final Map<String, Integer> resources;
     private final Map<String, Integer> machines;
@@ -22,5 +24,23 @@ public class Inventory {
 
     public Map<String, Integer> getMachines() {
         return machines;
+    }
+
+    public boolean canApplyRecipe(Recipe recipe) {
+        for (Map.Entry<String, Integer> entry : recipe.getInputs().entrySet()) {
+            if (resources.getOrDefault(entry.getKey(), 0) < entry.getValue()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public void applyRecipe(Recipe recipe) {
+        // Deduct inputs
+        for (Map.Entry<String, Integer> entry : recipe.getInputs().entrySet()) {
+            resources.put(entry.getKey(), resources.getOrDefault(entry.getKey(), 0) - entry.getValue());
+        }
+        // Add outputs
+        addResource(recipe.getOutput(), recipe.getOutputQuantity());
     }
 }
