@@ -12,6 +12,7 @@ public class RecipeManager {
         // Instantaneous recipes
         Map<String, Integer> oreToBrick = new HashMap<>();
         oreToBrick.put("Ore", 1);
+        oreToBrick.put("Energy", 1);
         recipes.add(new InstantaneousRecipe(oreToBrick, "Ore Brick", 1));
 
         Map<String, Integer> metalToBrick = new HashMap<>();
@@ -23,6 +24,7 @@ public class RecipeManager {
         Map<String, Integer> alloyInputs = new HashMap<>();
         alloyInputs.put("Ore Brick", 1);
         alloyInputs.put("Metal Brick", 1);
+        alloyInputs.put("Energy", 5);
         recipes.add(new TemporizedRecipe(alloyInputs, "Alloy", 1, 3000));
 
         return recipes;

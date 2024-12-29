@@ -57,7 +57,7 @@ public class Grid {
                 Point position = new Point(i, j);
 
                 // Decide if a resource will be generated
-                if (Math.random() < 0.3) {
+                if (Math.random() < 0.1) {
                     Resource resource = generateRandomResource(random, position);
                     if (resource != null) {
                         addEntity(resource);
