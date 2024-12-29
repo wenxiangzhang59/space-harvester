@@ -1,9 +1,11 @@
 package core;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Random;
 
 import Entities.*;
-import Entities.Resource.ResourceType;
+import Entities.Resources.LaboriousResource;
+import Entities.Resources.TimedResource;
 
 import java.awt.Point;
 
@@ -31,7 +33,7 @@ public class Grid {
         this.entities = new HashMap<>();
         
         // Generate resources to populate the grid
-        //generateResources();
+        generateResources();
     }
 
     /**
@@ -39,11 +41,14 @@ public class Grid {
      * Each resource can either be LABORIOUS or TIMED based on a random chance.
      */
     private void generateResources() {
+        Random random = new Random();
         for (int i = 0; i < gridSize; i++) {
             for (int j = 0; j < gridSize; j++) {
-                // Randomly decide between LABORIOUS or TIMED resource types
-                addEntity(new Resource(new Point(i, j), 
-                Math.random() < 0.5 ? ResourceType.LABORIOUS : ResourceType.TIMED));
+                Point position = new Point(i, j);
+                if (Math.random() < 0.3 && !entities.containsKey(position)) {
+                    Resource resource = random.nextBoolean() ? new LaboriousResource(position) : new TimedResource(position);
+                    addEntity(resource);
+                }
             }
         }
     }
