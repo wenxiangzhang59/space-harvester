@@ -1,6 +1,7 @@
 package inventory;
 
 import java.awt.BorderLayout;
+import java.util.Map;
 
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -32,6 +33,16 @@ public class InventoryView extends JFrame{
 
 
     private void updateInventoryText(JTextArea inventoryText) {
+        StringBuilder sb = new StringBuilder("Resources:\n");
+        for (Map.Entry<String, Integer> entry : inventory.getResources().entrySet()) {
+            sb.append(entry.getKey()).append(": ").append(entry.getValue()).append("\n");
+        }
 
+        sb.append("\nMachines:\n");
+        for (Map.Entry<String, Integer> entry : inventory.getMachines().entrySet()) {
+            sb.append(entry.getKey()).append(": ").append(entry.getValue()).append("\n");
+        }
+
+        inventoryText.setText(sb.toString());
     }
 }
