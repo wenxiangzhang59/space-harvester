@@ -44,6 +44,7 @@ public class Grid {
         Random random = new Random();
         for (int i = 0; i < gridSize; i++) {
             for (int j = 0; j < gridSize; j++) {
+                if (i == 0 && j == 0)continue;
                 Point position = new Point(i, j);
                 if (Math.random() < 0.3 && !entities.containsKey(position)) {
                     Resource resource = random.nextBoolean() ? new LaboriousResource(position) : new TimedResource(position);
