@@ -16,6 +16,7 @@ import inventory.InventoryView;
 public class GameController {
     private final GameModel model;
     private final GameView view;
+    private InventoryView inventoryView; //Tracks the inventory view
 
     public GameController(GameModel model, GameView view) {
         this.model = model;
@@ -45,7 +46,7 @@ public class GameController {
                     handleInteraction();
                     break;
                 case KeyEvent.VK_I:
-                    new InventoryView(model.getPlayer().getInventory()); // Open inventory
+                    toggleInventoryView();
                     break;
                 default:
                     break;
@@ -53,6 +54,23 @@ public class GameController {
             view.updateView();
 
         }
+
+
+        //TODO: Fix the problem of not being able to close the inventory with I
+        private void toggleInventoryView() {
+            if (inventoryView == null || !inventoryView.isVisible()) {
+                // Open inventory view
+                inventoryView = new InventoryView(model.getPlayer().getInventory());
+            } else {
+                // Close inventory view
+                inventoryView.setVisible(false);
+                inventoryView.dispose();
+                inventoryView = null; 
+            }
+        }
+        
+        
+        
 
         private void handleInteraction() {
             Entity entity = model.getEntityInDirection();
