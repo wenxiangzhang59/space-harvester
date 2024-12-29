@@ -48,4 +48,14 @@ public class Inventory {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'addMoney'");
     }
+
+    public int getMoney() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getMoney'");
+    }
+
+    public void addMachine(String machineName, int i) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'addMachine'");
+    }
 }

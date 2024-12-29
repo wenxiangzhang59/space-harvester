@@ -1,5 +1,6 @@
 package Entities.markets;
 
+import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Point;
 import java.util.HashMap;
@@ -53,9 +54,34 @@ public class Market extends Entity {
         return true;
     }
 
+    public boolean buyResource(String resourceName, int quantity, Inventory inventory) {
+        int totalPrice = resourcePrices.getOrDefault(resourceName, 0) * quantity;
+        if (inventory.getMoney() < totalPrice) {
+            return false;
+        }
+
+        inventory.addMoney(-totalPrice);
+        inventory.addResource(resourceName, quantity);
+        return true;
+    }
+
+    public boolean buyMachine(String machineName, Inventory inventory) {
+        int price = machinePrices.getOrDefault(machineName, 0);
+        if (inventory.getMoney() < price) {
+            return false;
+        }
+
+        inventory.addMoney(-price);
+        inventory.addMachine(machineName, 1);
+        return true;
+    }
+
     @Override
     public void render(Graphics g) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'render'");
+        g.setColor(Color.ORANGE);
+        g.fillRect(position.x * 50 + 10, position.y * 50 + 10, 30, 30);
+        g.setColor(Color.BLACK);
+        g.drawRect(position.x * 50 + 10, position.y * 50 + 10, 30, 30);
+        g.drawString("M", position.x * 50 + 15, position.y * 50 + 30); // Label for market
     }
 }
