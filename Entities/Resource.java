@@ -1,5 +1,7 @@
 package Entities;
 
+import java.awt.Color;
+import java.awt.Graphics;
 import java.awt.Point;
 
 public abstract class Resource extends Entity{
@@ -18,7 +20,18 @@ public abstract class Resource extends Entity{
         this.cooldownDuration = cooldownDuration;
     }
 
+    public String getInvetoryName() {
+        return inventoryName;
+    }
 
+    public int getCollectionTime() {
+        return collectionTime;
+    }
+
+    public long getCooldownDuration() {
+        return cooldownDuration;
+    }
+ 
     public boolean isAvailable() {
         return isAvailable;
     }
@@ -49,6 +62,16 @@ public abstract class Resource extends Entity{
     }
     
     public abstract void collect();
+    
+    //A progress bar for collection
+    protected void renderProgressBar(Graphics g) {
+        if (isBeingCollected) {
+            g.setColor(Color.YELLOW);
+            g.fillRect(position.x * 50 + 10, position.y * 50 + 5, progress * 30 / collectionTime, 5); // 动态缩放进度条
+            g.setColor(Color.BLACK);
+            g.drawRect(position.x * 50 + 10, position.y * 50 + 5, 30, 5);
+        }
+    }
     
         
     
