@@ -43,4 +43,9 @@ public class Inventory {
         // Add outputs
         addResource(recipe.getOutput(), recipe.getOutputQuantity());
     }
+
+    public void addMoney(int totalPrice) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'addMoney'");
+    }
 }
