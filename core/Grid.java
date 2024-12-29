@@ -9,11 +9,13 @@ import Entities.Resources.EnergyNode;
 import Entities.Resources.MetalResource;
 import Entities.Resources.OreResource;
 import Entities.Resources.OxygenSupply;
+import Entities.markets.Market;
 
 import java.awt.Point;
 
 /**
- * The Grid class represents a 2D grid that contains various entities, such as resources.
+ * The Grid class represents a 2D grid that contains various entities, such as
+ * resources.
  * It provides methods to add, remove, and retrieve entities in the grid.
  *
  * @author Wenxiang Zhang
@@ -37,6 +39,7 @@ public class Grid {
 
         // Generate resources to populate the grid
         generateResources();
+        addEntity(new Market(new Point(5, 5)));
     }
 
     /**
@@ -48,7 +51,8 @@ public class Grid {
         for (int i = 0; i < gridSize; i++) {
             for (int j = 0; j < gridSize; j++) {
                 // Skip player start position
-                if (i == 0 && j == 0) continue;
+                if (i == 0 && j == 0 || i == 5 && j == 5)
+                    continue;
 
                 Point position = new Point(i, j);
 
@@ -85,7 +89,8 @@ public class Grid {
      * If the position is already occupied, the entity is not added.
      *
      * @param entity The entity to be added
-     * @return True if the entity was successfully added, false if the position was already occupied
+     * @return True if the entity was successfully added, false if the position was
+     *         already occupied
      */
     public boolean addEntity(Entity entity) {
         // If the position already contains an entity or entity is null, return false

@@ -11,6 +11,8 @@ import Entities.Resource;
 import Entities.Entity.Direction;
 import Entities.Resources.LaboriousResource;
 import Entities.Resources.TimedResource;
+import Entities.markets.Market;
+import Entities.markets.MarketView;
 import inventory.InventoryView;
 import recipes.RecipeManager;
 
@@ -72,6 +74,8 @@ public class GameController {
                 } else if (resource instanceof TimedResource timedResource) {
                     handleTimedResource(timedResource);
                 }
+            } else if (entity instanceof Market market) {
+                new MarketView(market, model.getPlayer().getInventory());
             } else {
                 JOptionPane.showMessageDialog(view, "No interactable entity ahead!");
             }
