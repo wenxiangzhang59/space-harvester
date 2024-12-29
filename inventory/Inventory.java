@@ -97,7 +97,7 @@ public class Inventory {
     public void addMoney(int amount) {
         this.money += amount;
         if (this.money < 0) {
-            this.money = 0; // Prevent negative money
+            this.money = 0;
         }
     }
 
