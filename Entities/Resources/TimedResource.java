@@ -48,6 +48,21 @@ public class TimedResource extends Resource{
         }
     }
 
+
+    public void renderTimedResource(Graphics g, Color availableColor) {
+        if (isAvailable) {
+            g.setColor(availableColor);
+        } else if (isReadyToCollect) {
+            g.setColor(Color.ORANGE); // Highlight when ready to collect
+        } else {
+            g.setColor(Color.GRAY);
+        }
+        g.fillRect(position.x * 50 + 10, position.y * 50 + 10, 30, 30);
+       
+        renderProgressBar(g);
+    }
+
+
     @Override
     public void render(Graphics g) {
         g.setColor(isAvailable ? Color.GREEN : Color.GRAY);
