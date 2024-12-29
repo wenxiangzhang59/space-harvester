@@ -2,7 +2,7 @@ package Entities;
 
 import java.awt.Point;
 
-abstract class Resource extends Entity{
+public abstract class Resource extends Entity{
     protected boolean isAvailable = true;
     protected boolean isBeingCollected = false;
     protected int progress = 0;
