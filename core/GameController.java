@@ -133,6 +133,9 @@ public class GameController {
                 if (resource.getProgress() >= resource.getCollectionTime()) {
                     ((Timer) e.getSource()).stop();
                     resource.stopCollection();
+
+                    model.getPlayer().getInventory().addResource(resource.getInventoryName(), 1);
+                    JOptionPane.showMessageDialog(view, "Collected: " + resource.getInventoryName());
                     resource.markReadyToCollect();
                     view.updateView();
                 } else {
