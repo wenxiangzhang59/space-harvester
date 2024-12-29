@@ -18,19 +18,13 @@ public class ResourceSidebar extends JPanel {
 
         // Draw resources
         int y = 20; // Initial Y position
-        drawResourceExample(g, Color.BLUE, "Ore", y);
+        drawResourceExample(g, new Color(128, 64, 0), "Ore", y);
         y += 50;
         drawResourceExample(g, Color.LIGHT_GRAY, "Metal", y);
-        y += 50;
-        drawResourceExample(g, new Color(128, 64, 0), "Ore Brick", y);
-        y += 50;
-        drawResourceExample(g, new Color(255, 165, 0), "Metal Brick", y);
         y += 50;
         drawResourceExample(g, Color.YELLOW, "Energy", y);
         y += 50;
         drawResourceExample(g, Color.BLUE, "Oxygen", y);
-        y += 50;
-        drawResourceExample(g, Color.CYAN, "Alloy", y);
     }
 
     private void drawResourceExample(Graphics g, Color color, String name, int y) {
