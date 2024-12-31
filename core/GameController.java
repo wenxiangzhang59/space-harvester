@@ -11,6 +11,7 @@ import Entities.Resource;
 import Entities.Entity.Direction;
 import Entities.Resources.LaboriousResource;
 import Entities.Resources.TimedResource;
+import Entities.machines.Machine;
 import Entities.markets.Market;
 import Entities.markets.MarketView;
 import inventory.InventoryView;
@@ -28,6 +29,30 @@ public class GameController {
         view.addKeyListener(new KeyHandler());
         view.setFocusable(true);
         view.requestFocusInWindow();
+
+        setUpMachineTimer();
+    }
+
+    private void setUpMachineTimer() {
+        Timer timer = new Timer(1000, e -> {
+            for (Entity entity : model.getGrid().getAllEntities()) {
+                if (entity instanceof Machine machine) {
+                    machine.performAction();
+
+                    if (machine.isFragile() && !machine.isBroken()) {
+                        if (Math.random() < 0.001) {
+                            machine.setBroken(true);
+                            JOptionPane.showMessageDialog(view,
+                                    "Machine at position" + machine.getPosition() + " is broken!");
+                        }
+
+                    }
+                }
+                view.updateView();
+            }
+        });
+
+        timer.start();
     }
 
     class KeyHandler implements KeyListener {
