@@ -5,51 +5,71 @@ import java.util.HashMap;
 import java.util.Map;
 
 import Entities.Entity;
+import core.GameModel;
 
 public abstract class Machine extends Entity {
-    protected final Map<String, Integer> inventory; // Machine's inventory
-    protected final int maxCapacity; // Maximum capacity for stored resources
-    protected final int workSpeed; // Work speed of the machine
-    protected boolean isBroken; // Machine's state
+    public static final Map<String, MachineAttributes> MACHINE_TYPES = new HashMap<>();
 
-    public Machine(Point position, int maxCapacity, int workSpeed) {
-        super(position);
-        this.inventory = new HashMap<>();
-        this.maxCapacity = maxCapacity;
-        this.workSpeed = workSpeed;
-        this.isBroken = false;
+    static {
+        MACHINE_TYPES.put("Basic", new MachineAttributes(50, 1.0, false));
+        MACHINE_TYPES.put("XL", new MachineAttributes(100, 0.8, false));
+        MACHINE_TYPES.put("Fragile", new MachineAttributes(50, 1.2, true));
     }
 
-    public Map<String, Integer> getInventory() {
-        return inventory;
+    protected final int maxCapacity;
+    protected final double speedMultiplier;
+    protected final boolean isFragile;
+    protected boolean isBroken;
+    protected final Map<String, Integer> inventory;
+    protected final GameModel model;
+
+    public Machine(Point position, String machineType, GameModel model) {
+        super(position);
+        MachineAttributes attributes = MACHINE_TYPES.getOrDefault(machineType, MACHINE_TYPES.get("Basic"));
+        this.maxCapacity = attributes.getMaxCapacity();
+        this.speedMultiplier = attributes.getSpeedMultiplier();
+        this.isFragile = attributes.isFragile();
+
+        this.model = model;
+        this.isBroken = false;
+        this.inventory = new HashMap<>();
     }
 
     public int getMaxCapacity() {
         return maxCapacity;
     }
 
-    public int getWorkSpeed() {
-        return workSpeed;
+    public int getCurrentCapacity() {
+        return inventory.values().stream().mapToInt(Integer::intValue).sum();
+    }
+
+    public double getSpeedMultiplier() {
+        return speedMultiplier;
+    }
+
+    public boolean isFragile() {
+        return isFragile;
     }
 
     public boolean isBroken() {
         return isBroken;
     }
 
+    public void setBroken(boolean broken) {
+        isBroken = broken;
+    }
+
+    public Map<String, Integer> getInventory() {
+        return inventory;
+    }
+
+    public void addResource(String resourceType, int quantity) {
+        inventory.put(resourceType, inventory.getOrDefault(resourceType, 0) + quantity);
+    }
+
+    public abstract void performAction();
+
     public void repair() {
-        isBroken = false;
-    }
+    };
 
-    public abstract void performAction(); // Perform the machine's specific action
-
-    @Override
-    public abstract void render(Graphics g);
-
-    @Override
-    public String toString() {
-        return getClass().getSimpleName() +
-                " (Capacity: " + maxCapacity +
-                ", Speed: " + workSpeed +
-                ", Fragile: " + isBroken + ")";
-    }
 }
