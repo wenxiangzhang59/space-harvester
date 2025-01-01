@@ -31,4 +31,19 @@ public abstract class Recipe {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'getDuration'");
     }
+
+    @Override
+    public String toString() {
+        StringBuilder inputDetails = new StringBuilder();
+        for (Map.Entry<String, Integer> entry : inputs.entrySet()) {
+            inputDetails.append(entry.getKey()).append(": ").append(entry.getValue()).append(" ");
+        }
+
+        return "Recipe{" +
+                "inputs={" + inputDetails.toString().trim() + "}, " +
+                "output='" + output + '\'' +
+                ", outputQuantity=" + outputQuantity +
+                ", isInstantaneous=" + isInstantaneous() +
+                '}';
+    }
 }
