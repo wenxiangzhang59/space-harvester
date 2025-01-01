@@ -1,4 +1,5 @@
 package core;
+
 import Entities.Entity.Direction;
 
 import java.awt.Point;
@@ -9,7 +10,8 @@ import Entities.Resource;
 
 /**
  * The GameModel class represents the core model of the game,
- * including the grid and the player. It provides methods to interact with the game,
+ * including the grid and the player. It provides methods to interact with the
+ * game,
  * such as moving the player and collecting resources.
  * 
  * @author Wenxiang Zhang
@@ -17,14 +19,14 @@ import Entities.Resource;
 public class GameModel {
     // The grid where the game is played
     public final Grid grid;
-    
+
     // The player interacting with the grid
     private final Player player;
 
     /**
      * Constructs a GameModel with a given grid and player.
      * 
-     * @param grid The grid on which the game takes place
+     * @param grid   The grid on which the game takes place
      * @param player The player who interacts with the grid
      */
     public GameModel(Grid grid, Player player) {
@@ -71,9 +73,9 @@ public class GameModel {
     public void movePlayer(Direction direction) {
         player.setDirection(direction);
         Point offset = direction.getOffset();
-        player.move(offset.x, offset.y,  grid.getGridSize(), grid);
+        player.move(offset.x, offset.y, grid.getGridSize(), grid);
     }
-    
+
     /**
      * Gets the entity in player's current facing direction
      * 
@@ -92,8 +94,13 @@ public class GameModel {
      * @param resource The resource to be collected
      */
     public void collectResource(Resource resource) {
-        if(resource != null) {
+        if (resource != null) {
             resource.collect();
         }
+    }
+
+    public void saveGame(String string) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'saveGame'");
     }
 }
