@@ -5,6 +5,7 @@ import java.awt.Graphics;
 import java.awt.Point;
 
 import core.Grid;
+import inventory.Inventory;
 
 /**
  * The Player class represents a player in the game. The player has a position and a direction,
@@ -19,6 +20,8 @@ public class Player extends Entity {
     // Indicates wether the player can move(like collecting laborious resources)
     private boolean isBlocked;
 
+    private final Inventory inventory;
+
     /**
      * Constructs a Player with a given starting position and direction.
      * 
@@ -28,6 +31,8 @@ public class Player extends Entity {
     public Player(Point startPosition, Direction startDirection) {
         super(startPosition);
         this.direction = startDirection;
+        this.isBlocked = false;
+        this.inventory = new Inventory();
     }
 
     /**
@@ -60,6 +65,15 @@ public class Player extends Entity {
      */
     public Point getPosition() {
         return this.position;
+    }
+
+    /**
+     * Returns the inventory of the player.
+     * 
+     * @return The player's inventory as an Inventory object
+     */
+    public Inventory getInventory() {
+        return inventory;
     }
 
     /**

@@ -12,7 +12,7 @@ import core.Grid;
 public class SpaceHarvester {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            Grid grid = new Grid(10);
+            Grid grid = new Grid(20);
             Player player = new Player(new Point(0, 0), Direction.DOWN);
 
             GameModel model = new GameModel(grid, player);

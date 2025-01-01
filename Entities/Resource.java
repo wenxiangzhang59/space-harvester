@@ -1,16 +1,36 @@
 package Entities;
 
+import java.awt.Color;
+import java.awt.Graphics;
 import java.awt.Point;
 
-public abstract class Resource extends Entity{
+public abstract class Resource extends Entity {
     protected boolean isAvailable = true;
     protected boolean isBeingCollected = false;
-    protected int progress = 0;
+    protected int progress = 0; // Collcetion Progress
 
-    public Resource(Point position) {
+    protected String inventoryName; // Name to be used in inventory
+    protected int collectionTime; // Time to collect the resources
+    protected long cooldownDuration; // Cooldown time for the resources
+
+    public Resource(Point position, String inventoryName, int collectionTime, long cooldownDuration) {
         super(position);
+        this.inventoryName = inventoryName;
+        this.collectionTime = collectionTime;
+        this.cooldownDuration = cooldownDuration;
     }
 
+    public String getInventoryName() {
+        return inventoryName;
+    }
+
+    public int getCollectionTime() {
+        return collectionTime;
+    }
+
+    public long getCooldownDuration() {
+        return cooldownDuration;
+    }
 
     public boolean isAvailable() {
         return isAvailable;
@@ -40,9 +60,17 @@ public abstract class Resource extends Entity{
     public int getProgress() {
         return progress;
     }
-    
+
     public abstract void collect();
-    
-        
-    
+
+    // A progress bar for collection
+    protected void renderProgressBar(Graphics g) {
+        if (isBeingCollected) {
+            g.setColor(Color.YELLOW);
+            g.fillRect(position.x * 50 + 10, position.y * 50 + 5, progress * 30 / collectionTime, 5); // Progress bar
+            g.setColor(Color.BLACK);
+            g.drawRect(position.x * 50 + 10, position.y * 50 + 5, 30, 5);
+        }
+    }
+
 }

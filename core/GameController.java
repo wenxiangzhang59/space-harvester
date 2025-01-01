@@ -1,5 +1,7 @@
 package core;
 
+import java.util.List;
+import java.awt.Point;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 
@@ -11,10 +13,21 @@ import Entities.Resource;
 import Entities.Entity.Direction;
 import Entities.Resources.LaboriousResource;
 import Entities.Resources.TimedResource;
+import Entities.machines.FactoryMachine;
+import Entities.machines.FactoryMachineView;
+import Entities.machines.HarvestMachine;
+import Entities.machines.HarvestMachineInventoryView;
+import Entities.machines.Machine;
+import Entities.markets.Market;
+import Entities.markets.MarketView;
+import inventory.InventoryView;
+import recipes.Recipe;
+import recipes.RecipeManager;
 
 public class GameController {
     private final GameModel model;
     private final GameView view;
+    private InventoryView inventoryView; // Tracks the inventory view
 
     public GameController(GameModel model, GameView view) {
         this.model = model;
@@ -23,10 +36,35 @@ public class GameController {
         view.addKeyListener(new KeyHandler());
         view.setFocusable(true);
         view.requestFocusInWindow();
+
+        setUpMachineTimer();
     }
-    
+
+    private void setUpMachineTimer() {
+        Timer timer = new Timer(1000, e -> {
+            for (Entity entity : model.getGrid().getAllEntities()) {
+                if (entity instanceof Machine machine) {
+                    machine.performAction();
+
+                    if (machine.isFragile() && !machine.isBroken()) {
+                        if (Math.random() < 0.05) {
+                            machine.setBroken(true);
+                            JOptionPane.showMessageDialog(view,
+                                    "Machine at position" + machine.getPosition() + " is broken!");
+                        }
+
+                    }
+                }
+                view.updateView();
+            }
+        });
+
+        timer.start();
+    }
+
     class KeyHandler implements KeyListener {
-         public void keyPressed(KeyEvent e) {
+        @Override
+        public void keyPressed(KeyEvent e) {
             switch (e.getKeyCode()) {
                 case KeyEvent.VK_UP:
                     model.movePlayer(Direction.UP);
@@ -43,30 +81,182 @@ public class GameController {
                 case KeyEvent.VK_SPACE:
                     handleInteraction();
                     break;
+                case KeyEvent.VK_I:
+                    toggleInventoryView();
+                    break;
+                case KeyEvent.VK_P:
+                    handlePlaceMachine();
+                    break;
                 default:
                     break;
             }
             view.updateView();
-
         }
 
+        /**
+         * Toggles the inventory view when 'I' is pressed.
+         */
+
+        // TODO
+        private void toggleInventoryView() {
+            if (inventoryView == null || !inventoryView.isVisible()) {
+                // Open inventory view
+                inventoryView = new InventoryView(model.getPlayer().getInventory(),
+                        RecipeManager.getAvailableRecipes());
+            } else {
+                // Close inventory view
+                inventoryView.dispose();
+                inventoryView = null;
+            }
+        }
+
+        private void handlePlaceMachine() {
+            List<Machine> machines = model.getPlayer().getInventory().getMachines();
+            if (machines.isEmpty()) {
+                JOptionPane.showMessageDialog(view, "No machines in inventory!");
+                return;
+            }
+
+            // Prompt player to select a machine to place
+            Machine selectedMachine = (Machine) JOptionPane.showInputDialog(
+                    view,
+                    "Select a machine to place:",
+                    "Place Machine",
+                    JOptionPane.PLAIN_MESSAGE,
+                    null,
+                    machines.toArray(),
+                    null);
+
+            if (selectedMachine == null) {
+                return; // Player cancelled
+            }
+
+            // Calculate target position as a new Point
+            Point targetPosition = new Point(model.getPlayer().getPosition()); // Clone player's position
+            targetPosition.translate(
+                    model.getPlayer().getDirection().getOffset().x,
+                    model.getPlayer().getDirection().getOffset().y);
+
+            // Ensure the target position is valid and does not overlap the player
+            if (model.getGrid().getEntityAt(targetPosition) == null &&
+                    !targetPosition.equals(model.getPlayer().getPosition())) {
+
+                // Handle resource selection if the machine is a HarvestMachine
+                if (selectedMachine instanceof HarvestMachine harvestMachine) {
+                    Point selectedResource = selectTargetResource(harvestMachine, targetPosition);
+                    if (selectedResource == null) {
+                        return; // Cancel machine placement if no resource is selected
+                    }
+                    harvestMachine.setTargetResourcePosition(selectedResource);
+                }
+
+                // Handle FactoryMachine logic
+                if (selectedMachine instanceof FactoryMachine factoryMachine) {
+                    Recipe selectedRecipe = selectRecipe();
+                    if (selectedRecipe == null) {
+                        return; // Player cancelled recipe selection
+                    }
+                    factoryMachine.setSelectedRecipe(selectedRecipe);
+                }
+
+                // Place the machine on the grid
+                selectedMachine.setModel(model);
+                selectedMachine.setPosition(targetPosition);
+
+                model.getGrid().addEntity(selectedMachine);
+                model.getPlayer().getInventory().getMachines().remove(selectedMachine);
+
+                view.updateView();
+                JOptionPane.showMessageDialog(view, "Machine placed successfully!");
+            } else {
+                JOptionPane.showMessageDialog(view, "Cannot place machine here!");
+            }
+        }
+
+        private Recipe selectRecipe() {
+            return (Recipe) JOptionPane.showInputDialog(
+                    view,
+                    "Select a recipe for the FactoryMachine:",
+                    "Factory Machine Recipe",
+                    JOptionPane.PLAIN_MESSAGE,
+                    null,
+                    RecipeManager.getAvailableRecipes().toArray(),
+                    null);
+        }
+
+        /**
+         * Prompts the player to select a resource near the given position for the
+         * machine to target.
+         *
+         * @param machine        The machine that will target the resource.
+         * @param targetPosition The position where the machine will be placed.
+         * @return The selected resource position, or null if no resource is selected or
+         *         available.
+         */
+        private Point selectTargetResource(HarvestMachine machine, Point targetPosition) {
+            List<Point> nearbyResources = model.getGrid().getNearbyResources(targetPosition);
+            if (nearbyResources.isEmpty()) {
+                JOptionPane.showMessageDialog(view, "No resources nearby for this machine to harvest!");
+                return null; // No resources available
+            }
+
+            Point selectedResource = (Point) JOptionPane.showInputDialog(
+                    view,
+                    "Select a resource for this machine to harvest:",
+                    "Select Resource",
+                    JOptionPane.PLAIN_MESSAGE,
+                    null,
+                    nearbyResources.toArray(),
+                    null);
+
+            if (selectedResource != null) {
+                JOptionPane.showMessageDialog(view, "Machine will target resource at: " + selectedResource);
+            } else {
+                JOptionPane.showMessageDialog(view, "Resource selection cancelled!");
+            }
+
+            return selectedResource;
+        }
+
+        /**
+         * Handles interaction with the entity in front of the player.
+         */
         private void handleInteraction() {
             Entity entity = model.getEntityInDirection();
-            
+
             if (entity instanceof Resource resource) {
-                if (resource instanceof LaboriousResource) {
-                    handleLaboriousResource((LaboriousResource) resource);
-                } else if (resource instanceof TimedResource) {
-                    handleTimedResource((TimedResource) resource);
+                if (resource instanceof LaboriousResource laboriousResource) {
+                    handleLaboriousResource(laboriousResource);
+                } else if (resource instanceof TimedResource timedResource) {
+                    handleTimedResource(timedResource);
+                }
+            } else if (entity instanceof Market market) {
+                new MarketView(market, model.getPlayer().getInventory());
+            } else if (entity instanceof Machine machine) {
+
+                if (machine.isBroken()) {
+                    machine.setBroken(false);
+                    JOptionPane.showMessageDialog(view, "Machine is Fixed!");
+                    return;
+                }
+
+                if (machine instanceof HarvestMachine harvestMachine) {
+                    new HarvestMachineInventoryView(harvestMachine);
+                } else if (machine instanceof FactoryMachine factoryMachine) {
+                    new FactoryMachineView(factoryMachine);
+
                 }
             } else {
                 JOptionPane.showMessageDialog(view, "No interactable entity ahead!");
             }
         }
 
-        private void handleLaboriousResource(LaboriousResource resource){
+        /**
+         * Handles the collection of a LaboriousResource.
+         */
+        private void handleLaboriousResource(LaboriousResource resource) {
             if (!resource.isAvailable()) {
-                JOptionPane.showMessageDialog(view, "Resource us cooling down");
+                JOptionPane.showMessageDialog(view, "Resource is cooling down!");
                 return;
             }
 
@@ -75,11 +265,14 @@ public class GameController {
 
             Timer timer = new Timer(30, e -> {
                 resource.incrementProgress();
-                if (resource.getProgress() >= 100) {
+                if (resource.getProgress() >= resource.getCollectionTime()) {
                     ((Timer) e.getSource()).stop();
+
+                    model.getPlayer().getInventory().addResource(resource.getInventoryName(), 1);
+                    JOptionPane.showMessageDialog(view, "Collected: " + resource.getInventoryName());
                     resource.collect();
-                    model.getPlayer().setBlocked(false);
                     resource.stopCollection();
+                    model.getPlayer().setBlocked(false);
                     view.updateView();
                 } else {
                     view.updateView();
@@ -87,40 +280,56 @@ public class GameController {
             });
 
             timer.start();
-
         }
 
-        private void handleTimedResource(TimedResource resource){
+        /**
+         * Handles the collection of a TimedResource.
+         */
+        private void handleTimedResource(TimedResource resource) {
+            // Check if the resource is in cooldown
             if (!resource.isAvailable()) {
-                JOptionPane.showMessageDialog(view, "Resource us cooling down");
+                JOptionPane.showMessageDialog(view, "Resource is cooling down! " +
+                        "Wait " + (resource.getRemainingCooldown() / 1000) + " seconds.");
                 return;
-            } else if (resource.isReadyToCollect()) {
+            }
+
+            // Check if the resource is ready to collect
+            if (resource.isReadyToCollect()) {
                 resource.collect();
-                JOptionPane.showMessageDialog(view, "Resource collected! Cooling down...");
+                model.getPlayer().getInventory().addResource(resource.getInventoryName(), 1);
+                JOptionPane.showMessageDialog(view, "Collected: " + resource.getInventoryName());
                 view.updateView();
                 return;
             }
 
+            // Start the collection process
             resource.startCollection();
 
+            // Progress bar timer
             Timer timer = new Timer(30, e -> {
                 resource.incrementProgress();
-                if (resource.getProgress() >= 100) {
+                if (resource.getProgress() >= resource.getCollectionTime()) {
                     ((Timer) e.getSource()).stop();
+
+                    // Mark resource ready to collect
                     resource.stopCollection();
                     resource.markReadyToCollect();
+                    JOptionPane.showMessageDialog(view, "Resource is ready to collect!");
                     view.updateView();
                 } else {
                     view.updateView();
                 }
             });
+
             timer.start();
         }
-        
-        @Override
-        public void keyTyped(KeyEvent e) {}
 
         @Override
-        public void keyReleased(KeyEvent e) {}
+        public void keyTyped(KeyEvent e) {
+        }
+
+        @Override
+        public void keyReleased(KeyEvent e) {
+        }
     }
 }

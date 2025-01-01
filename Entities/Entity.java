@@ -6,13 +6,16 @@ import java.awt.Point;
 public abstract class Entity {
     protected final Point position;
 
-    public Entity (Point position) {
+    public Entity(Point position) {
         this.position = position;
     }
 
-
-    public Point getPosition(){
+    public Point getPosition() {
         return position;
+    }
+
+    public void setPosition(Point position) {
+        this.position.setLocation(position);
     }
 
     // Direction Enum
@@ -33,7 +36,7 @@ public abstract class Entity {
                     throw new IllegalStateException("Unexpected value: " + this);
             }
         }
-        
+
     }
 
     public abstract void render(Graphics g);
