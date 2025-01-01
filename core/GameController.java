@@ -13,12 +13,15 @@ import Entities.Resource;
 import Entities.Entity.Direction;
 import Entities.Resources.LaboriousResource;
 import Entities.Resources.TimedResource;
+import Entities.machines.FactoryMachine;
+import Entities.machines.FactoryMachineView;
 import Entities.machines.HarvestMachine;
 import Entities.machines.HarvestMachineInventoryView;
 import Entities.machines.Machine;
 import Entities.markets.Market;
 import Entities.markets.MarketView;
 import inventory.InventoryView;
+import recipes.Recipe;
 import recipes.RecipeManager;
 
 public class GameController {
@@ -98,7 +101,8 @@ public class GameController {
         private void toggleInventoryView() {
             if (inventoryView == null || !inventoryView.isVisible()) {
                 // Open inventory view
-                inventoryView = new InventoryView(model.getPlayer().getInventory(), RecipeManager.createRecipes());
+                inventoryView = new InventoryView(model.getPlayer().getInventory(),
+                        RecipeManager.getAvailableRecipes());
             } else {
                 // Close inventory view
                 inventoryView.dispose();
@@ -146,6 +150,15 @@ public class GameController {
                     harvestMachine.setTargetResourcePosition(selectedResource);
                 }
 
+                // Handle FactoryMachine logic
+                if (selectedMachine instanceof FactoryMachine factoryMachine) {
+                    Recipe selectedRecipe = selectRecipe();
+                    if (selectedRecipe == null) {
+                        return; // Player cancelled recipe selection
+                    }
+                    factoryMachine.setSelectedRecipe(selectedRecipe);
+                }
+
                 // Place the machine on the grid
                 selectedMachine.setPosition(targetPosition);
                 if (selectedMachine instanceof HarvestMachine) {
@@ -159,6 +172,17 @@ public class GameController {
             } else {
                 JOptionPane.showMessageDialog(view, "Cannot place machine here!");
             }
+        }
+
+        private Recipe selectRecipe() {
+            return (Recipe) JOptionPane.showInputDialog(
+                    view,
+                    "Select a recipe for the FactoryMachine:",
+                    "Factory Machine Recipe",
+                    JOptionPane.PLAIN_MESSAGE,
+                    null,
+                    RecipeManager.getAvailableRecipes().toArray(),
+                    null);
         }
 
         /**
@@ -212,6 +236,9 @@ public class GameController {
             } else if (entity instanceof Machine machine) {
                 if (machine instanceof HarvestMachine harvestMachine) {
                     new HarvestMachineInventoryView(harvestMachine);
+                } else if (machine instanceof FactoryMachine factoryMachine) {
+                    new FactoryMachineView(factoryMachine);
+
                 }
             } else {
                 JOptionPane.showMessageDialog(view, "No interactable entity ahead!");
