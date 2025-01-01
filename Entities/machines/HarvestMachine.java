@@ -1,8 +1,6 @@
 package Entities.machines;
 
 import java.awt.*;
-import java.util.List;
-import java.util.Map;
 
 import Entities.Resource;
 import core.GameModel;
@@ -35,12 +33,15 @@ public class HarvestMachine extends Machine {
             resource.stopCollection();
             return;
         }
+        progress += 1;
+        if (progress >= harvestTime) {
+            progress = 0;
+            resource.startCollection();
+            inventory.put(resource.getInventoryName(),
+                    inventory.getOrDefault(resource.getInventoryName(), 0) + 1);
 
-        resource.startCollection();
-        inventory.put(resource.getInventoryName(),
-                inventory.getOrDefault(resource.getInventoryName(), 0) + (int) speedMultiplier);
-
-        System.out.println("Harvested resource: " + resource.getInventoryName() + " at " + targetResourcePosition);
+            System.out.println("Harvested resource: " + resource.getInventoryName() + " at " + targetResourcePosition);
+        }
 
     }
 
