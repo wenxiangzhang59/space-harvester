@@ -45,14 +45,11 @@ public class FactoryMachine extends Machine {
             return;
 
         // Check if enough materials are present for the recipe
-        for (Map.Entry<String, Integer> entry : selectedRecipe.getInputs().entrySet()) {
-            if (materials.getOrDefault(entry.getKey(), 0) < entry.getValue()) {
-                return; // Not enough materials
-            }
+        if (!canCraft()) {
+            return;
         }
-
         // Increment progress
-        progress += 10 * this.speedMultiplier;
+        progress += 100 * this.speedMultiplier;
 
         // Check if recipe is complete
         if (progress >= 100) {
@@ -70,18 +67,51 @@ public class FactoryMachine extends Machine {
         }
     }
 
-    public void addMaterial(String material, int quantity) {
-        int current = materials.getOrDefault(material, 0);
-        if (current + quantity <= maxCapacity) {
-            materials.put(material, current + quantity);
+    public boolean canCraft() {
+        if (isBroken() || getCurrentCapacity() > maxCapacity) {
+            return false; // Machine is broken or full
         }
+
+        for (Map.Entry<String, Integer> entry : selectedRecipe.getInputs().entrySet()) {
+            if (materials.getOrDefault(entry.getKey(), 0) < entry.getValue()) {
+                return false; // Not enough materials
+            }
+        }
+
+        return true;
     }
 
-    public void retrieveOutput(String output, int quantity) {
-        int current = outputs.getOrDefault(output, 0);
-        if (current >= quantity) {
-            outputs.put(output, current - quantity);
+    public boolean addMaterial(String material, int quantity) {
+        int current = materials.getOrDefault(material, 0);
+        if (current + quantity <= maxCapacity
+                && quantity <= getModel().getPlayer().getInventory().getResource(material)) {
+            getModel().getPlayer().getInventory().addResource(material, -quantity);
+            materials.put(material, current + quantity);
+            return true;
         }
+
+        return false;
+    }
+
+    public boolean retrieveOutput(int quantity) {
+        String output = selectedRecipe.getOutput();
+        int current = outputs.getOrDefault(output, 0);
+        if (current >= 1) {
+            outputs.put(output, current - quantity);
+            return true;
+        }
+        return false;
+    }
+
+    public boolean retrieveAllOutput() {
+        String output = selectedRecipe.getOutput();
+        int current = outputs.getOrDefault(output, 0);
+        if (current >= 1) {
+            getModel().getPlayer().getInventory().addResource(output, current);
+            outputs.put(output, 0);
+            return true;
+        }
+        return false;
     }
 
     @Override

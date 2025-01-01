@@ -1,108 +1,135 @@
 package Entities.machines;
 
 import javax.swing.*;
-import java.awt.*;
-import java.util.Map;
+
 import Entities.machines.FactoryMachine;
+import Entities.machines.Machine;
+
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.util.Map;
 
 public class FactoryMachineView extends JFrame {
-    private final FactoryMachine machine;
+    private final FactoryMachine factoryMachine;
+    private final JTextArea machineInfoText; // Displays machine information
+    private final JComboBox<String> resourceDropdown; // Dropdown for resource selection
+    private final JTextField quantityField; // Input field for quantity
+    private final JButton addResourceButton; // Button to add resources
+    private final JButton collectProductButton; // Button to collect synthesized products
 
-    public FactoryMachineView(FactoryMachine machine) {
-        this.machine = machine;
+    public FactoryMachineView(FactoryMachine factoryMachine) {
+        this.factoryMachine = factoryMachine;
 
-        setTitle("Factory Machine View");
+        setTitle("Factory Machine");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setSize(600, 400);
         setLayout(new BorderLayout());
 
-        JTextArea machineDetails = new JTextArea();
-        machineDetails.setEditable(false);
-        updateMachineDetails(machineDetails);
+        // Machine information display
+        machineInfoText = new JTextArea();
+        machineInfoText.setEditable(false);
+        updateMachineInfo();
+        add(new JScrollPane(machineInfoText), BorderLayout.CENTER);
 
-        add(new JScrollPane(machineDetails), BorderLayout.CENTER);
-        add(createControlPanel(), BorderLayout.SOUTH);
+        // Interaction panel
+        JPanel interactionPanel = new JPanel();
+        interactionPanel.setLayout(new GridLayout(3, 1));
+
+        // Resource addition panel
+        JPanel resourcePanel = new JPanel();
+        resourceDropdown = new JComboBox<>(
+                factoryMachine.getSelectedRecipe().getInputs().keySet().toArray(new String[0]));
+        quantityField = new JTextField(5);
+        addResourceButton = new JButton("Add Resource");
+
+        addResourceButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleAddResource();
+            }
+        });
+
+        resourcePanel.add(new JLabel("Resource:"));
+        resourcePanel.add(resourceDropdown);
+        resourcePanel.add(new JLabel("Quantity:"));
+        resourcePanel.add(quantityField);
+        resourcePanel.add(addResourceButton);
+
+        // Product collection panel
+        JPanel productPanel = new JPanel();
+        collectProductButton = new JButton("Collect Product");
+
+        collectProductButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleCollectProduct();
+            }
+        });
+
+        productPanel.add(collectProductButton);
+
+        interactionPanel.add(resourcePanel);
+        interactionPanel.add(productPanel);
+
+        add(interactionPanel, BorderLayout.SOUTH);
 
         setVisible(true);
     }
 
-    private JPanel createControlPanel() {
-        JPanel panel = new JPanel(new GridLayout(2, 1));
+    /**
+     * Updates the machine information display.
+     */
+    private void updateMachineInfo() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Factory Machine Info:\n");
+        sb.append("Selected Recipe: ").append(factoryMachine.getSelectedRecipe().toString()).append("\n");
+        sb.append("Current Resources:\n");
 
-        // Material Management Panel
-        JPanel materialPanel = new JPanel();
-        JTextField materialField = new JTextField(10);
-        JTextField materialQuantityField = new JTextField(5);
-        JButton addMaterialButton = new JButton("Add Material");
+        for (Map.Entry<String, Integer> entry : factoryMachine.getMaterials().entrySet()) {
+            sb.append(entry.getKey()).append(": ").append(entry.getValue()).append("\n");
+        }
 
-        addMaterialButton.addActionListener(e -> {
-            String material = materialField.getText();
-            try {
-                int quantity = Integer.parseInt(materialQuantityField.getText());
-                machine.addMaterial(material, quantity);
-                JOptionPane.showMessageDialog(this, "Added material: " + material + " x" + quantity);
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Invalid quantity input.");
-            }
-        });
+        sb.append("Current OutPut:\n");
+        for (Map.Entry<String, Integer> entry : factoryMachine.getOutputs().entrySet()) {
+            sb.append(entry.getKey()).append(": ").append(entry.getValue()).append("\n");
+        }
 
-        materialPanel.add(new JLabel("Material:"));
-        materialPanel.add(materialField);
-        materialPanel.add(new JLabel("Quantity:"));
-        materialPanel.add(materialQuantityField);
-        materialPanel.add(addMaterialButton);
-
-        // Output Retrieval Panel
-        JPanel outputPanel = new JPanel();
-        JTextField outputField = new JTextField(10);
-        JTextField outputQuantityField = new JTextField(5);
-        JButton retrieveOutputButton = new JButton("Retrieve Output");
-
-        retrieveOutputButton.addActionListener(e -> {
-            String output = outputField.getText();
-            try {
-                int quantity = Integer.parseInt(outputQuantityField.getText());
-                machine.retrieveOutput(output, quantity);
-                JOptionPane.showMessageDialog(this, "Retrieved output: " + output + " x" + quantity);
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Invalid quantity input.");
-            }
-        });
-
-        outputPanel.add(new JLabel("Output:"));
-        outputPanel.add(outputField);
-        outputPanel.add(new JLabel("Quantity:"));
-        outputPanel.add(outputQuantityField);
-        outputPanel.add(retrieveOutputButton);
-
-        panel.add(materialPanel);
-        panel.add(outputPanel);
-
-        return panel;
+        sb.append("\nStatus: ").append(factoryMachine.canCraft() ? "Working" : "Idle");
+        machineInfoText.setText(sb.toString());
     }
 
-    private void updateMachineDetails(JTextArea machineDetails) {
-        StringBuilder details = new StringBuilder();
+    /**
+     * Handles adding resources to the factory machine.
+     */
+    private void handleAddResource() {
+        try {
+            String selectedResource = (String) resourceDropdown.getSelectedItem();
+            int quantity = Integer.parseInt(quantityField.getText());
 
-        details.append("Factory Machine Details:\n");
-        details.append("Selected Recipe: ")
-                .append(machine.getSelectedRecipe() != null ? machine.getSelectedRecipe().getOutput() : "None")
-                .append("\n\n");
-
-        details.append("Materials:\n");
-        for (Map.Entry<String, Integer> entry : machine.getMaterials().entrySet()) {
-            details.append(entry.getKey()).append(": ").append(entry.getValue()).append("\n");
+            boolean success = factoryMachine.addMaterial(selectedResource, quantity);
+            if (success) {
+                JOptionPane.showMessageDialog(this, "Successfully added " + quantity + " " + selectedResource);
+                updateMachineInfo();
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Failed to add resource. Check if it's valid or if there's enough space.");
+            }
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Invalid quantity. Please enter a valid number.");
         }
+    }
 
-        details.append("\nOutputs:\n");
-        for (Map.Entry<String, Integer> entry : machine.getOutputs().entrySet()) {
-            details.append(entry.getKey()).append(": ").append(entry.getValue()).append("\n");
+    /**
+     * Handles collecting synthesized products from the factory machine.
+     */
+    private void handleCollectProduct() {
+        boolean success = factoryMachine.retrieveAllOutput();
+        if (success) {
+            JOptionPane.showMessageDialog(this, "Successfully collected synthesized products.");
+            updateMachineInfo();
+        } else {
+            JOptionPane.showMessageDialog(this, "No products available to collect.");
         }
-
-        details.append("\nMax Capacity: ").append(machine.getMaxCapacity()).append("\n");
-        details.append("Work Speed: ").append(machine.getSpeedMultiplier()).append("\n");
-        details.append("Broken: ").append(machine.isBroken() ? "Yes" : "No").append("\n");
-
-        machineDetails.setText(details.toString());
     }
 }

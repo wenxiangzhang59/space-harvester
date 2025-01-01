@@ -41,6 +41,10 @@ public class Inventory {
         return resources;
     }
 
+    public int getResource(String resourceName) {
+        return resources.getOrDefault(resourceName, 0);
+    }
+
     /**
      * Adds a specific quantity of a machine to the inventory.
      *
