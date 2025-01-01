@@ -16,7 +16,7 @@ public class Inventory {
     public Inventory() {
         this.resources = new HashMap<>();
         this.machines = new ArrayList<>();
-        this.money = 0; // Initialize with zero money
+        this.money = 10000; // Initialize with zero money
     }
 
     /**

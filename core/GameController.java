@@ -113,6 +113,7 @@ public class GameController {
                 return;
             }
 
+            // Prompt player to select a machine to place
             Machine selectedMachine = (Machine) JOptionPane.showInputDialog(
                     view,
                     "Select a machine to place:",
@@ -126,19 +127,32 @@ public class GameController {
                 return; // Player cancelled
             }
 
-            Point targetPosition = model.getPlayer().getPosition();
+            // Calculate target position as a new Point
+            Point targetPosition = new Point(model.getPlayer().getPosition()); // Clone player's position
             targetPosition.translate(
                     model.getPlayer().getDirection().getOffset().x,
                     model.getPlayer().getDirection().getOffset().y);
 
-            if (model.getGrid().getEntityAt(targetPosition) == null) {
+            // Ensure the target position is valid and does not overlap the player
+            if (model.getGrid().getEntityAt(targetPosition) == null &&
+                    !targetPosition.equals(model.getPlayer().getPosition())) {
+
+                // Handle resource selection if the machine is a HarvestMachine
+                if (selectedMachine instanceof HarvestMachine harvestMachine) {
+                    Point selectedResource = selectTargetResource(harvestMachine, targetPosition);
+                    if (selectedResource == null) {
+                        return; // Cancel machine placement if no resource is selected
+                    }
+                    harvestMachine.setTargetResourcePosition(selectedResource);
+                }
+
+                // Place the machine on the grid
+                selectedMachine.setPosition(targetPosition);
+                if (selectedMachine instanceof HarvestMachine) {
+                    ((HarvestMachine) selectedMachine).setModel(model);
+                }
                 model.getGrid().addEntity(selectedMachine);
                 model.getPlayer().getInventory().getMachines().remove(selectedMachine);
-                selectedMachine.setPosition(targetPosition);
-                selectedMachine.setModel(model);
-                if (selectedMachine instanceof HarvestMachine) {
-                    handleTargetResourceSelection((HarvestMachine) selectedMachine);
-                }
 
                 view.updateView();
                 JOptionPane.showMessageDialog(view, "Machine placed successfully!");
@@ -147,11 +161,20 @@ public class GameController {
             }
         }
 
-        private void handleTargetResourceSelection(HarvestMachine machine) {
-            List<Point> nearbyResources = model.getGrid().getNearbyResources(machine.getPosition());
+        /**
+         * Prompts the player to select a resource near the given position for the
+         * machine to target.
+         *
+         * @param machine        The machine that will target the resource.
+         * @param targetPosition The position where the machine will be placed.
+         * @return The selected resource position, or null if no resource is selected or
+         *         available.
+         */
+        private Point selectTargetResource(HarvestMachine machine, Point targetPosition) {
+            List<Point> nearbyResources = model.getGrid().getNearbyResources(targetPosition);
             if (nearbyResources.isEmpty()) {
                 JOptionPane.showMessageDialog(view, "No resources nearby for this machine to harvest!");
-                return;
+                return null; // No resources available
             }
 
             Point selectedResource = (Point) JOptionPane.showInputDialog(
@@ -164,9 +187,12 @@ public class GameController {
                     null);
 
             if (selectedResource != null) {
-                machine.setTargetResourcePosition(selectedResource);
-                JOptionPane.showMessageDialog(view, "Machine is now targeting resource at: " + selectedResource);
+                JOptionPane.showMessageDialog(view, "Machine will target resource at: " + selectedResource);
+            } else {
+                JOptionPane.showMessageDialog(view, "Resource selection cancelled!");
             }
+
+            return selectedResource;
         }
 
         /**
