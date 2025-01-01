@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 import Entities.Entity;
+import Entities.machines.HarvestMachine;
+import Entities.machines.Machine;
 import inventory.Inventory;
 
 public class Market extends Entity {
@@ -65,14 +67,41 @@ public class Market extends Entity {
         return true;
     }
 
+    /**
+     * Allows the player to buy a machine and adds it to their inventory.
+     *
+     * @param machineName The name of the machine to buy.
+     * @param inventory   The player's inventory.
+     * @return True if the purchase is successful, false otherwise.
+     */
     public boolean buyMachine(String machineName, Inventory inventory) {
         int price = machinePrices.getOrDefault(machineName, 0);
         if (inventory.getMoney() < price) {
-            return false;
+            return false; // Not enough money to buy the machine
         }
 
+        // Deduct money from inventory
         inventory.addMoney(-price);
-        inventory.addMachine(machineName, 1);
+
+        // Instantiate and add the correct machine type to inventory
+        Machine machine;
+        Point initialPosition = new Point(0, 0); // Default position; will be set upon placement
+
+        switch (machineName) {
+            case "Basic":
+                machine = new HarvestMachine(initialPosition, "Basic", null);
+                break;
+            case "XL":
+                machine = new HarvestMachine(initialPosition, "XL", null);
+                break;
+            case "Fragile":
+                machine = new HarvestMachine(initialPosition, "Fragile", null);
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown machine type: " + machineName);
+        }
+
+        inventory.addMachine(machine);
         return true;
     }
 

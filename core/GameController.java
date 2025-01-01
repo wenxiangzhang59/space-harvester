@@ -135,7 +135,7 @@ public class GameController {
                 model.getGrid().addEntity(selectedMachine);
                 model.getPlayer().getInventory().getMachines().remove(selectedMachine);
                 selectedMachine.setPosition(targetPosition);
-
+                selectedMachine.setModel(model);
                 if (selectedMachine instanceof HarvestMachine) {
                     handleTargetResourceSelection((HarvestMachine) selectedMachine);
                 }

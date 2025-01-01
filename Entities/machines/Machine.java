@@ -21,7 +21,7 @@ public abstract class Machine extends Entity {
     protected final boolean isFragile;
     protected boolean isBroken;
     protected final Map<String, Integer> inventory;
-    protected final GameModel model;
+    protected GameModel model;
     protected double progress;
     protected final double harvestTime;
 
@@ -36,6 +36,10 @@ public abstract class Machine extends Entity {
         this.isBroken = false;
         this.inventory = new HashMap<>();
         this.harvestTime = 1000.0 / speedMultiplier;
+    }
+
+    public void setModel(GameModel model) {
+        this.model = model;
     }
 
     public int getMaxCapacity() {
