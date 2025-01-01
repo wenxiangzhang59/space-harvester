@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import recipes.*;
+import Entities.machines.Machine; // Ensure the correct package path for Machine
 
 public class InventoryView extends JFrame {
     private final Inventory inventory;
@@ -95,6 +96,21 @@ public class InventoryView extends JFrame {
         for (Map.Entry<String, Integer> entry : inventory.getResources().entrySet()) {
             sb.append(entry.getKey()).append(": ").append(entry.getValue()).append("\n");
         }
+
+        sb.append("\nMachines:\n");
+        List<Machine> machines = inventory.getMachines(); // Assuming machines is a List<Machine>
+        if (machines.isEmpty()) {
+            sb.append("No machines in inventory.\n");
+        } else {
+            int index = 1;
+            for (Machine machine : machines) {
+                sb.append(index).append(". ")
+                        .append(machine.toString()) // Using the overridden toString method in Machine
+                        .append("\n");
+                index++;
+            }
+        }
+
         inventoryText.setText(sb.toString());
     }
 
