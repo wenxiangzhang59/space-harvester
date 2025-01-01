@@ -137,4 +137,21 @@ public class Player extends Entity {
         int centerY = position.y * 50 + 25;
         g.drawLine(centerX, centerY, centerX + offset.x * 20, centerY + offset.y * 20);
     }
+
+    @Override
+    public String serialize() {
+        StringBuilder sb = new StringBuilder();
+
+        // Serialize player position and direction
+        sb.append("Player,");
+        sb.append("Position:").append(position.x).append(",").append(position.y).append(";");
+        sb.append("Direction:").append(direction).append(";\n");
+
+        // Serialize inventory
+        sb.append("Inventory:\n");
+        sb.append(inventory.serialize()); // Call Inventory's serialize method
+
+        return sb.toString();
+    }
+
 }

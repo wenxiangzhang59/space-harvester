@@ -123,4 +123,44 @@ public class FactoryMachine extends Machine {
         g.drawRect(position.x * 50 + 10, position.y * 50 + 10, 30, 30);
         g.drawString("F", position.x * 50 + 15, position.y * 50 + 30); // "F" for Factory
     }
+
+    @Override
+    public String serialize() {
+        StringBuilder sb = new StringBuilder();
+
+        // Serialize position and machine type
+        sb.append("FactoryMachine,");
+        sb.append(position.x).append(",").append(position.y).append(",").append(getMachineType()).append("\n");
+
+        // Serialize selected recipe
+        sb.append("SelectedRecipe:");
+        if (selectedRecipe != null) {
+            sb.append(selectedRecipe.serialize()).append("\n");
+        } else {
+            sb.append("null\n");
+        }
+
+        // Serialize materials
+        sb.append("Materials:");
+        for (Map.Entry<String, Integer> entry : materials.entrySet()) {
+            sb.append(entry.getKey()).append(":").append(entry.getValue()).append(",");
+        }
+        if (!materials.isEmpty()) {
+            sb.setLength(sb.length() - 1); // Remove trailing comma
+        }
+        sb.append("\n");
+
+        // Serialize outputs
+        sb.append("Outputs:");
+        for (Map.Entry<String, Integer> entry : outputs.entrySet()) {
+            sb.append(entry.getKey()).append(":").append(entry.getValue()).append(",");
+        }
+        if (!outputs.isEmpty()) {
+            sb.setLength(sb.length() - 1); // Remove trailing comma
+        }
+        sb.append("\n");
+
+        return sb.toString();
+    }
+
 }

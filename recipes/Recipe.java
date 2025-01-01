@@ -2,7 +2,9 @@ package recipes;
 
 import java.util.Map;
 
-public abstract class Recipe {
+import interfaces.Serializable;
+
+public abstract class Recipe implements Serializable {
     private final Map<String, Integer> inputs;
     private final String output;
     private final int outputQuantity;
@@ -46,4 +48,27 @@ public abstract class Recipe {
                 ", isInstantaneous=" + isInstantaneous() +
                 '}';
     }
+
+    public String serialize() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Recipe,");
+
+        // Serialize inputs
+        sb.append("Inputs:[");
+        for (Map.Entry<String, Integer> entry : inputs.entrySet()) {
+            sb.append(entry.getKey()).append(":").append(entry.getValue()).append(",");
+        }
+        if (!inputs.isEmpty()) {
+            sb.setLength(sb.length() - 1); // Remove trailing comma
+        }
+        sb.append("],");
+
+        // Serialize output
+        sb.append("Output:").append(output).append(",")
+                .append("OutputQuantity:").append(outputQuantity).append(",")
+                .append("IsInstantaneous:").append(isInstantaneous());
+
+        return sb.toString();
+    }
+
 }

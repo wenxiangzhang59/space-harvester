@@ -10,6 +10,8 @@ import java.io.IOException;
 import Entities.Entity;
 import Entities.Player;
 import Entities.Resource;
+import Entities.machines.FactoryMachine;
+import Entities.machines.HarvestMachine;
 import Entities.machines.Machine;
 
 /**
@@ -122,11 +124,7 @@ public class GameModel {
             writer.write("Machines:\n");
             for (Machine machine : player.getInventory().getMachines()) {
                 writer.write(machine.getClass().getSimpleName() + "," +
-                        machine.getPosition().x + "," +
-                        machine.getPosition().y + "," +
-                        machine.getWorkSpeed() + "," +
-                        machine.getMaxCapacity() + "," +
-                        machine.isBroken() + "\n");
+                        machine.getMachineType() + "\n");
             }
 
             // Save Grid information
@@ -135,13 +133,28 @@ public class GameModel {
 
             for (Entity entity : grid.getAllEntities()) {
                 if (entity instanceof Resource resource) {
-                    writer.write("Resource:" + resource.getType() + "," +
+                    writer.write("Resource:" + resource.getInventoryName() + "," +
                             resource.getPosition().x + "," +
-                            resource.getPosition().y + "," +
-                            resource.isAvailable() + "\n");
+                            resource.getPosition().y + "\n");
                 } else if (entity instanceof Machine machine) {
-                    writer.write("Machine:" + machine.getClass().getSimpleName() + "," +
-                            machine.getType() + ",";
+                    if (machine instanceof HarvestMachine harvestMachine) {
+                        writer.write("Machine:" + harvestMachine.getClass().getSimpleName() + "," +
+                                harvestMachine.getPosition().x + "," +
+                                harvestMachine.getPosition().y + "," +
+                                harvestMachine.getMachineType() + "," +
+                                harvestMachine.getTargetResourcePosition().x + "," +
+                                harvestMachine.getTargetResourcePosition().y + "," +
+                                harvestMachine.isBroken() + "," + "\n");
+
+                    } else if (machine instanceof FactoryMachine factoryMachine) {
+                        writer.write("Machine:" + factoryMachine.getClass().getSimpleName() + "," +
+                                factoryMachine.getPosition().x + "," +
+                                factoryMachine.getPosition().y + "," +
+                                factoryMachine.getMachineType() + "," +
+                                factoryMachine.isBroken() + "," + "\n");
+
+                    }
+
                 }
             }
 
