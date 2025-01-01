@@ -48,7 +48,7 @@ public class MarketView extends JFrame {
      */
     private JPanel createTransactionPanel() {
         JPanel panel = new JPanel();
-        panel.setLayout(new GridLayout(2, 1));
+        panel.setLayout(new GridLayout(3, 1));
 
         // Resource transaction panel
         JPanel resourcePanel = new JPanel();
@@ -72,19 +72,25 @@ public class MarketView extends JFrame {
         resourcePanel.add(buyResourceButton);
         resourcePanel.add(sellResourceButton);
 
-        // Machine transaction panel
-        JPanel machinePanel = new JPanel();
-        JComboBox<String> machineDropdown = new JComboBox<>(market.getMachinePrices().keySet().toArray(new String[0]));
+        // Machine type selection panel
+        JPanel machineTypePanel = new JPanel();
+        JComboBox<String> machineTypeDropdown = new JComboBox<>(new String[] { "HarvestMachine", "FactoryMachine" });
+        JComboBox<String> machineSubtypeDropdown = new JComboBox<>(
+                market.getMachinePrices().keySet().toArray(new String[0]));
         JButton buyMachineButton = new JButton("Buy Machine");
 
-        buyMachineButton.addActionListener(e -> handleMachineTransaction(machineDropdown.getSelectedItem().toString()));
+        buyMachineButton.addActionListener(e -> handleMachineTransaction(
+                machineTypeDropdown.getSelectedItem().toString(),
+                machineSubtypeDropdown.getSelectedItem().toString()));
 
-        machinePanel.add(new JLabel("Machine:"));
-        machinePanel.add(machineDropdown);
-        machinePanel.add(buyMachineButton);
+        machineTypePanel.add(new JLabel("Machine Type:"));
+        machineTypePanel.add(machineTypeDropdown);
+        machineTypePanel.add(new JLabel("Machine Subtype:"));
+        machineTypePanel.add(machineSubtypeDropdown);
+        machineTypePanel.add(buyMachineButton);
 
         panel.add(resourcePanel);
-        panel.add(machinePanel);
+        panel.add(machineTypePanel);
 
         return panel;
     }
@@ -115,14 +121,14 @@ public class MarketView extends JFrame {
     /**
      * Handles machine transactions (buy).
      */
-    private void handleMachineTransaction(String machineName) {
-        boolean success = market.buyMachine(machineName, inventory);
+    private void handleMachineTransaction(String machineType, String machineSubtype) {
+        boolean success = market.buyMachine(machineType, machineSubtype, inventory);
         if (success) {
-            JOptionPane.showMessageDialog(this, "Bought: " + machineName);
+            JOptionPane.showMessageDialog(this, "Bought: " + machineSubtype + " " + machineType);
             updateMarketText();
             updatePlayerResourcesText();
         } else {
-            JOptionPane.showMessageDialog(this, "Not enough money to buy " + machineName);
+            JOptionPane.showMessageDialog(this, "Not enough money to buy " + machineSubtype + " " + machineType);
         }
     }
 

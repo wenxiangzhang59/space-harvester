@@ -15,7 +15,6 @@ import inventory.Inventory;
 public class Market extends Entity {
     private final Map<String, Integer> resourcePrices; // Resource prices
     private final Map<String, Integer> machinePrices; // Machine prices
-    private int playerMoney; // Player's current money
 
     public Market(Point position) {
         super(position);
@@ -47,28 +46,24 @@ public class Market extends Entity {
         return machinePrices;
     }
 
-    public int getPlayerMoney() {
-        return playerMoney;
-    }
-
     public boolean sellResource(String resourceName, int quantity, Inventory inventory) {
         if (inventory.getResources().getOrDefault(resourceName, 0) < quantity) {
             return false; // Not enough resources
         }
 
         int totalPrice = resourcePrices.getOrDefault(resourceName, 0) * quantity;
-        playerMoney += totalPrice;
+        inventory.addMoney(totalPrice); // Add money to inventory
         inventory.addResource(resourceName, -quantity); // Deduct from inventory
         return true;
     }
 
     public boolean buyResource(String resourceName, int quantity, Inventory inventory) {
         int totalPrice = resourcePrices.getOrDefault(resourceName, 0) * quantity;
-        if (playerMoney < totalPrice) {
+        if (inventory.getMoney() < totalPrice) {
             return false; // Not enough money
         }
 
-        playerMoney -= totalPrice;
+        inventory.addMoney(-totalPrice); // Deduct money from inventory
         inventory.addResource(resourceName, quantity);
         return true;
     }
@@ -76,7 +71,7 @@ public class Market extends Entity {
     public boolean buyMachine(String machineType, String machineSubtype, Inventory inventory) {
         // Validate price
         int price = machinePrices.getOrDefault(machineSubtype, 0);
-        if (playerMoney < price) {
+        if (inventory.getMoney() < price) {
             System.out.println("Not enough money to buy " + machineSubtype + " " + machineType);
             return false;
         }
@@ -88,7 +83,7 @@ public class Market extends Entity {
             return false;
         }
 
-        playerMoney -= price;
+        inventory.addMoney(-price); // Deduct money from inventory
         inventory.addMachine(machine);
         System.out.println("Successfully bought " + machineSubtype + " " + machineType);
         return true;
@@ -149,5 +144,4 @@ public class Market extends Entity {
         g.drawRect(position.x * 50 + 10, position.y * 50 + 10, 30, 30);
         g.drawString("M", position.x * 50 + 15, position.y * 50 + 30); // Label for market
     }
-
 }

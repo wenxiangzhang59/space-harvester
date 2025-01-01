@@ -86,7 +86,7 @@ public class FactoryMachine extends Machine {
 
     @Override
     public void render(Graphics g) {
-        g.setColor(isBroken ? Color.RED : Color.BLUE);
+        g.setColor(isBroken ? Color.RED : Color.GREEN);
         g.fillRect(position.x * 50 + 10, position.y * 50 + 10, 30, 30);
 
         g.setColor(Color.BLACK);
