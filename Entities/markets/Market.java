@@ -7,13 +7,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 import Entities.Entity;
+import Entities.machines.FactoryMachine;
 import Entities.machines.HarvestMachine;
 import Entities.machines.Machine;
 import inventory.Inventory;
 
 public class Market extends Entity {
-    private final Map<String, Integer> resourcePrices;
-    private final Map<String, Integer> machinePrices;
+    private final Map<String, Integer> resourcePrices; // Resource prices
+    private final Map<String, Integer> machinePrices; // Machine prices
+    private int playerMoney; // Player's current money
 
     public Market(Point position) {
         super(position);
@@ -45,86 +47,98 @@ public class Market extends Entity {
         return machinePrices;
     }
 
-    /**
-     * Allows the player to sell resources.
-     *
-     * @param resourceName The name of the resource to sell.
-     * @param quantity     The quantity of the resource to sell.
-     * @param inventory    The player's inventory.
-     * @return True if the sale is successful, false otherwise.
-     */
+    public int getPlayerMoney() {
+        return playerMoney;
+    }
+
     public boolean sellResource(String resourceName, int quantity, Inventory inventory) {
         if (inventory.getResources().getOrDefault(resourceName, 0) < quantity) {
-            return false;
+            return false; // Not enough resources
         }
 
         int totalPrice = resourcePrices.getOrDefault(resourceName, 0) * quantity;
-        inventory.addMoney(totalPrice);
-        inventory.addResource(resourceName, -quantity);
+        playerMoney += totalPrice;
+        inventory.addResource(resourceName, -quantity); // Deduct from inventory
         return true;
     }
 
-    /**
-     * Allows the player to buy resources.
-     *
-     * @param resourceName The name of the resource to buy.
-     * @param quantity     The quantity of the resource to buy.
-     * @param inventory    The player's inventory.
-     * @return True if the purchase is successful, false otherwise.
-     */
     public boolean buyResource(String resourceName, int quantity, Inventory inventory) {
         int totalPrice = resourcePrices.getOrDefault(resourceName, 0) * quantity;
-        if (inventory.getMoney() < totalPrice) {
-            return false;
+        if (playerMoney < totalPrice) {
+            return false; // Not enough money
         }
 
-        inventory.addMoney(-totalPrice);
+        playerMoney -= totalPrice;
         inventory.addResource(resourceName, quantity);
         return true;
     }
 
-    /**
-     * Allows the player to buy a machine and adds it to their inventory.
-     *
-     * @param machineName The name of the machine to buy.
-     * @param inventory   The player's inventory.
-     * @return True if the purchase is successful, false otherwise.
-     */
-    public boolean buyMachine(String machineName, Inventory inventory) {
-        int price = machinePrices.getOrDefault(machineName, 0);
-        if (inventory.getMoney() < price) {
-            return false; // Not enough money to buy the machine
+    public boolean buyMachine(String machineType, String machineSubtype, Inventory inventory) {
+        // Validate price
+        int price = machinePrices.getOrDefault(machineSubtype, 0);
+        if (playerMoney < price) {
+            System.out.println("Not enough money to buy " + machineSubtype + " " + machineType);
+            return false;
         }
 
-        // Deduct money from inventory
-        inventory.addMoney(-price);
-
-        // Instantiate and add the correct machine type to inventory
-        Machine machine;
-        Point initialPosition = new Point(0, 0); // Default position; will be set upon placement
-
-        switch (machineName) {
-            case "Basic":
-                machine = new HarvestMachine(initialPosition, "Basic", null);
-                break;
-            case "Fast":
-                machine = new HarvestMachine(initialPosition, "Fast", null);
-                break;
-            case "XL":
-                machine = new HarvestMachine(initialPosition, "XL", null);
-                break;
-            case "Versatile":
-                machine = new HarvestMachine(initialPosition, "Versatile", null);
-                break;
-            case "Fragile":
-                machine = new HarvestMachine(initialPosition, "Fragile", null);
-                break;
-            default:
-                throw new IllegalArgumentException("Unknown machine type: " + machineName);
+        // Deduct money and add machine to inventory
+        Machine machine = createMachine(machineType, machineSubtype);
+        if (machine == null) {
+            System.out.println("Invalid machine type or subtype!");
+            return false;
         }
 
+        playerMoney -= price;
         inventory.addMachine(machine);
+        System.out.println("Successfully bought " + machineSubtype + " " + machineType);
         return true;
+    }
+
+    private Machine createMachine(String machineType, String machineSubtype) {
+        switch (machineType) {
+            case "HarvestMachine":
+                return createHarvestMachine(machineSubtype);
+            case "FactoryMachine":
+                return createFactoryMachine(machineSubtype);
+            default:
+                return null; // Invalid machine type
+        }
+    }
+
+    private HarvestMachine createHarvestMachine(String machineSubtype) {
+        Point initialPosition = new Point(0, 0);
+        switch (machineSubtype) {
+            case "Basic":
+                return new HarvestMachine(initialPosition, "Basic", null);
+            case "Fast":
+                return new HarvestMachine(initialPosition, "Fast", null);
+            case "XL":
+                return new HarvestMachine(initialPosition, "XL", null);
+            case "Versatile":
+                return new HarvestMachine(initialPosition, "Versatile", null);
+            case "Fragile":
+                return new HarvestMachine(initialPosition, "Fragile", null);
+            default:
+                return null; // Invalid subtype
+        }
+    }
+
+    private FactoryMachine createFactoryMachine(String machineSubtype) {
+        Point initialPosition = new Point(0, 0);
+        switch (machineSubtype) {
+            case "Basic":
+                return new FactoryMachine(initialPosition, "Basic", null);
+            case "Fast":
+                return new FactoryMachine(initialPosition, "Fast", null);
+            case "XL":
+                return new FactoryMachine(initialPosition, "XL", null);
+            case "Versatile":
+                return new FactoryMachine(initialPosition, "Versatile", null);
+            case "Fragile":
+                return new FactoryMachine(initialPosition, "Fragile", null);
+            default:
+                return null; // Invalid subtype
+        }
     }
 
     @Override
@@ -135,4 +149,5 @@ public class Market extends Entity {
         g.drawRect(position.x * 50 + 10, position.y * 50 + 10, 30, 30);
         g.drawString("M", position.x * 50 + 15, position.y * 50 + 30); // Label for market
     }
+
 }
