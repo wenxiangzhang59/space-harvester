@@ -13,12 +13,13 @@ public abstract class Machine extends Entity {
     static {
         MACHINE_TYPES.put("Basic", new MachineAttributes(50, 1.0, false));
         MACHINE_TYPES.put("XL", new MachineAttributes(100, 0.8, false));
-        MACHINE_TYPES.put("Fragile", new MachineAttributes(50, 1.2, true));
+        MACHINE_TYPES.put("Fragile", new MachineAttributes(50, 0.8, true));
+        MACHINE_TYPES.put("Fast", new MachineAttributes(50, 1.2, true));
     }
 
-    protected final int maxCapacity;
-    protected final double speedMultiplier;
-    protected final boolean isFragile;
+    protected int maxCapacity;
+    protected double speedMultiplier;
+    protected boolean isFragile;
     protected boolean isBroken;
     protected final Map<String, Integer> inventory;
     protected GameModel model;
@@ -35,11 +36,15 @@ public abstract class Machine extends Entity {
         this.model = model;
         this.isBroken = false;
         this.inventory = new HashMap<>();
-        this.harvestTime = 1000.0 / speedMultiplier;
+        this.harvestTime = 1000.0;
     }
 
     public void setModel(GameModel model) {
         this.model = model;
+    }
+
+    public GameModel getModel() {
+        return model;
     }
 
     public int getMaxCapacity() {

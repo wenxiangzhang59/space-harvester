@@ -11,6 +11,10 @@ public class HarvestMachine extends Machine {
     public HarvestMachine(Point position, String type, GameModel model) {
         super(position, type, model);
         this.targetResourcePosition = null; // Initially, no resource is targeted
+
+        this.speedMultiplier = getSpeedMultiplier();
+        this.maxCapacity = getMaxCapacity();
+        this.isFragile = isFragile();
     }
 
     public Point getTargetResourcePosition() {
@@ -24,6 +28,7 @@ public class HarvestMachine extends Machine {
     // TODO: Can be Ameliorated
     public void performAction() {
         if (targetResourcePosition == null) {
+            System.out.println("No target resource selected for the machine at ");
             return;
         }
 
@@ -31,9 +36,12 @@ public class HarvestMachine extends Machine {
         Resource resource = (Resource) model.getGrid().getEntityAt(targetResourcePosition);
         if (getCurrentCapacity() >= maxCapacity || isBroken()) {
             resource.stopCollection();
+            System.out.println("Machine is full or broken at " + position);
             return;
         }
-        progress += 1;
+
+        System.out.println("Machine is harvesting resource at " + targetResourcePosition);
+        progress += 100 * speedMultiplier;
         if (progress >= harvestTime) {
             progress = 0;
             resource.startCollection();
