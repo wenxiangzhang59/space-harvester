@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 import Entities.Entity;
+import Entities.machines.HarvestMachine;
+import Entities.machines.Machine;
 import inventory.Inventory;
 
 public class Market extends Entity {
@@ -28,11 +30,11 @@ public class Market extends Entity {
         resourcePrices.put("Oxygen", 15);
 
         // Example machine prices
-        machinePrices.put("Basic Machine", 100);
-        machinePrices.put("Fast Machine", 150);
-        machinePrices.put("XL Machine", 200);
-        machinePrices.put("Versatile Machine", 180);
-        machinePrices.put("Fragile Machine", 50);
+        machinePrices.put("Basic", 100);
+        machinePrices.put("Fast", 150);
+        machinePrices.put("XL", 200);
+        machinePrices.put("Versatile", 180);
+        machinePrices.put("Fragile", 50);
     }
 
     public Map<String, Integer> getResourcePrices() {
@@ -43,6 +45,14 @@ public class Market extends Entity {
         return machinePrices;
     }
 
+    /**
+     * Allows the player to sell resources.
+     *
+     * @param resourceName The name of the resource to sell.
+     * @param quantity     The quantity of the resource to sell.
+     * @param inventory    The player's inventory.
+     * @return True if the sale is successful, false otherwise.
+     */
     public boolean sellResource(String resourceName, int quantity, Inventory inventory) {
         if (inventory.getResources().getOrDefault(resourceName, 0) < quantity) {
             return false;
@@ -54,6 +64,14 @@ public class Market extends Entity {
         return true;
     }
 
+    /**
+     * Allows the player to buy resources.
+     *
+     * @param resourceName The name of the resource to buy.
+     * @param quantity     The quantity of the resource to buy.
+     * @param inventory    The player's inventory.
+     * @return True if the purchase is successful, false otherwise.
+     */
     public boolean buyResource(String resourceName, int quantity, Inventory inventory) {
         int totalPrice = resourcePrices.getOrDefault(resourceName, 0) * quantity;
         if (inventory.getMoney() < totalPrice) {
@@ -65,14 +83,47 @@ public class Market extends Entity {
         return true;
     }
 
+    /**
+     * Allows the player to buy a machine and adds it to their inventory.
+     *
+     * @param machineName The name of the machine to buy.
+     * @param inventory   The player's inventory.
+     * @return True if the purchase is successful, false otherwise.
+     */
     public boolean buyMachine(String machineName, Inventory inventory) {
         int price = machinePrices.getOrDefault(machineName, 0);
         if (inventory.getMoney() < price) {
-            return false;
+            return false; // Not enough money to buy the machine
         }
 
+        // Deduct money from inventory
         inventory.addMoney(-price);
-        inventory.addMachine(machineName, 1);
+
+        // Instantiate and add the correct machine type to inventory
+        Machine machine;
+        Point initialPosition = new Point(0, 0); // Default position; will be set upon placement
+
+        switch (machineName) {
+            case "Basic":
+                machine = new HarvestMachine(initialPosition, "Basic", null);
+                break;
+            case "Fast":
+                machine = new HarvestMachine(initialPosition, "Fast", null);
+                break;
+            case "XL":
+                machine = new HarvestMachine(initialPosition, "XL", null);
+                break;
+            case "Versatile":
+                machine = new HarvestMachine(initialPosition, "Versatile", null);
+                break;
+            case "Fragile":
+                machine = new HarvestMachine(initialPosition, "Fragile", null);
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown machine type: " + machineName);
+        }
+
+        inventory.addMachine(machine);
         return true;
     }
 

@@ -1,5 +1,7 @@
 package core;
 
+import java.util.List;
+import java.awt.Point;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 
@@ -11,6 +13,9 @@ import Entities.Resource;
 import Entities.Entity.Direction;
 import Entities.Resources.LaboriousResource;
 import Entities.Resources.TimedResource;
+import Entities.machines.HarvestMachine;
+import Entities.machines.HarvestMachineInventoryView;
+import Entities.machines.Machine;
 import Entities.markets.Market;
 import Entities.markets.MarketView;
 import inventory.InventoryView;
@@ -28,20 +33,59 @@ public class GameController {
         view.addKeyListener(new KeyHandler());
         view.setFocusable(true);
         view.requestFocusInWindow();
+
+        setUpMachineTimer();
+    }
+
+    private void setUpMachineTimer() {
+        Timer timer = new Timer(1000, e -> {
+            for (Entity entity : model.getGrid().getAllEntities()) {
+                if (entity instanceof Machine machine) {
+                    machine.performAction();
+
+                    if (machine.isFragile() && !machine.isBroken()) {
+                        if (Math.random() < 0.001) {
+                            machine.setBroken(true);
+                            JOptionPane.showMessageDialog(view,
+                                    "Machine at position" + machine.getPosition() + " is broken!");
+                        }
+
+                    }
+                }
+                view.updateView();
+            }
+        });
+
+        timer.start();
     }
 
     class KeyHandler implements KeyListener {
         @Override
         public void keyPressed(KeyEvent e) {
             switch (e.getKeyCode()) {
-                case KeyEvent.VK_UP -> model.movePlayer(Direction.UP);
-                case KeyEvent.VK_DOWN -> model.movePlayer(Direction.DOWN);
-                case KeyEvent.VK_LEFT -> model.movePlayer(Direction.LEFT);
-                case KeyEvent.VK_RIGHT -> model.movePlayer(Direction.RIGHT);
-                case KeyEvent.VK_SPACE -> handleInteraction();
-                case KeyEvent.VK_I -> toggleInventoryView();
-                default -> {
-                }
+                case KeyEvent.VK_UP:
+                    model.movePlayer(Direction.UP);
+                    break;
+                case KeyEvent.VK_DOWN:
+                    model.movePlayer(Direction.DOWN);
+                    break;
+                case KeyEvent.VK_LEFT:
+                    model.movePlayer(Direction.LEFT);
+                    break;
+                case KeyEvent.VK_RIGHT:
+                    model.movePlayer(Direction.RIGHT);
+                    break;
+                case KeyEvent.VK_SPACE:
+                    handleInteraction();
+                    break;
+                case KeyEvent.VK_I:
+                    toggleInventoryView();
+                    break;
+                case KeyEvent.VK_P:
+                    handlePlaceMachine();
+                    break;
+                default:
+                    break;
             }
             view.updateView();
         }
@@ -62,6 +106,95 @@ public class GameController {
             }
         }
 
+        private void handlePlaceMachine() {
+            List<Machine> machines = model.getPlayer().getInventory().getMachines();
+            if (machines.isEmpty()) {
+                JOptionPane.showMessageDialog(view, "No machines in inventory!");
+                return;
+            }
+
+            // Prompt player to select a machine to place
+            Machine selectedMachine = (Machine) JOptionPane.showInputDialog(
+                    view,
+                    "Select a machine to place:",
+                    "Place Machine",
+                    JOptionPane.PLAIN_MESSAGE,
+                    null,
+                    machines.toArray(),
+                    null);
+
+            if (selectedMachine == null) {
+                return; // Player cancelled
+            }
+
+            // Calculate target position as a new Point
+            Point targetPosition = new Point(model.getPlayer().getPosition()); // Clone player's position
+            targetPosition.translate(
+                    model.getPlayer().getDirection().getOffset().x,
+                    model.getPlayer().getDirection().getOffset().y);
+
+            // Ensure the target position is valid and does not overlap the player
+            if (model.getGrid().getEntityAt(targetPosition) == null &&
+                    !targetPosition.equals(model.getPlayer().getPosition())) {
+
+                // Handle resource selection if the machine is a HarvestMachine
+                if (selectedMachine instanceof HarvestMachine harvestMachine) {
+                    Point selectedResource = selectTargetResource(harvestMachine, targetPosition);
+                    if (selectedResource == null) {
+                        return; // Cancel machine placement if no resource is selected
+                    }
+                    harvestMachine.setTargetResourcePosition(selectedResource);
+                }
+
+                // Place the machine on the grid
+                selectedMachine.setPosition(targetPosition);
+                if (selectedMachine instanceof HarvestMachine) {
+                    ((HarvestMachine) selectedMachine).setModel(model);
+                }
+                model.getGrid().addEntity(selectedMachine);
+                model.getPlayer().getInventory().getMachines().remove(selectedMachine);
+
+                view.updateView();
+                JOptionPane.showMessageDialog(view, "Machine placed successfully!");
+            } else {
+                JOptionPane.showMessageDialog(view, "Cannot place machine here!");
+            }
+        }
+
+        /**
+         * Prompts the player to select a resource near the given position for the
+         * machine to target.
+         *
+         * @param machine        The machine that will target the resource.
+         * @param targetPosition The position where the machine will be placed.
+         * @return The selected resource position, or null if no resource is selected or
+         *         available.
+         */
+        private Point selectTargetResource(HarvestMachine machine, Point targetPosition) {
+            List<Point> nearbyResources = model.getGrid().getNearbyResources(targetPosition);
+            if (nearbyResources.isEmpty()) {
+                JOptionPane.showMessageDialog(view, "No resources nearby for this machine to harvest!");
+                return null; // No resources available
+            }
+
+            Point selectedResource = (Point) JOptionPane.showInputDialog(
+                    view,
+                    "Select a resource for this machine to harvest:",
+                    "Select Resource",
+                    JOptionPane.PLAIN_MESSAGE,
+                    null,
+                    nearbyResources.toArray(),
+                    null);
+
+            if (selectedResource != null) {
+                JOptionPane.showMessageDialog(view, "Machine will target resource at: " + selectedResource);
+            } else {
+                JOptionPane.showMessageDialog(view, "Resource selection cancelled!");
+            }
+
+            return selectedResource;
+        }
+
         /**
          * Handles interaction with the entity in front of the player.
          */
@@ -76,6 +209,10 @@ public class GameController {
                 }
             } else if (entity instanceof Market market) {
                 new MarketView(market, model.getPlayer().getInventory());
+            } else if (entity instanceof Machine machine) {
+                if (machine instanceof HarvestMachine harvestMachine) {
+                    new HarvestMachineInventoryView(harvestMachine);
+                }
             } else {
                 JOptionPane.showMessageDialog(view, "No interactable entity ahead!");
             }

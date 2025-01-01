@@ -5,12 +5,15 @@ import java.util.Map;
 import java.util.Random;
 
 import Entities.*;
+import Entities.Entity.Direction;
 import Entities.Resources.EnergyNode;
 import Entities.Resources.MetalResource;
 import Entities.Resources.OreResource;
 import Entities.Resources.OxygenSupply;
 import Entities.markets.Market;
 
+import java.util.List;
+import java.util.ArrayList;
 import java.awt.Point;
 
 /**
@@ -137,5 +140,31 @@ public class Grid {
      */
     public Iterable<Entity> getAllEntities() {
         return entities.values();
+    }
+
+    /*
+     * Returns a list of nearby resources around the given position.
+     * 
+     * @param position The position to search for nearby resources
+     * 
+     * @return A list of nearby resources as Points
+     */
+    public List<Point> getNearbyResources(Point position) {
+        List<Point> nearbyResources = new ArrayList<Point>();
+
+        for (Direction direction : Direction.values()) {
+            Point offset = direction.getOffset();
+            Point newPosition = new Point(position.x + offset.x, position.y + offset.y);
+
+            // Check if the new position is within the bounds of the map
+            if (newPosition.x < 0 || newPosition.x >= gridSize || newPosition.y < 0 || newPosition.y >= gridSize)
+                continue;
+
+            // Check if there is a resource at the new position
+            Entity resource = getEntityAt(newPosition);
+            if (resource != null && resource instanceof Resource)
+                nearbyResources.add(newPosition);
+        }
+        return nearbyResources;
     }
 }

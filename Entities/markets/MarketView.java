@@ -1,9 +1,13 @@
 package Entities.markets;
 
 import javax.swing.*;
+
+import Entities.machines.Machine;
+
 import java.awt.*;
 import java.util.Map;
 import inventory.Inventory;
+import java.util.List;
 
 public class MarketView extends JFrame {
     private final Market market;
@@ -140,17 +144,28 @@ public class MarketView extends JFrame {
     }
 
     /**
-     * Updates the player's resources display.
+     * Updates the player's resources and machines display.
      */
     private void updatePlayerResourcesText() {
         StringBuilder sb = new StringBuilder("Player Resources:\n");
+
+        // Display player's resources
         for (Map.Entry<String, Integer> entry : inventory.getResources().entrySet()) {
             sb.append(entry.getKey()).append(": ").append(entry.getValue()).append("\n");
         }
 
         sb.append("\nPlayer Machines:\n");
-        for (Map.Entry<String, Integer> entry : inventory.getMachines().entrySet()) {
-            sb.append(entry.getKey()).append(": ").append(entry.getValue()).append("\n");
+
+        // Display player's machines using the toString() method
+        List<Machine> machines = inventory.getMachines(); // Assuming machines is a List<Machine>
+        if (machines.isEmpty()) {
+            sb.append("No machines in inventory.\n");
+        } else {
+            int index = 1;
+            for (Machine machine : machines) {
+                sb.append(index).append(". ").append(machine).append("\n"); // Calls the toString() method
+                index++;
+            }
         }
 
         playerResourcesText.setText(sb.toString());
