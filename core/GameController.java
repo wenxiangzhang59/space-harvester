@@ -13,12 +13,15 @@ import Entities.Resource;
 import Entities.Entity.Direction;
 import Entities.Resources.LaboriousResource;
 import Entities.Resources.TimedResource;
+import Entities.machines.FactoryMachine;
+import Entities.machines.FactoryMachineView;
 import Entities.machines.HarvestMachine;
 import Entities.machines.HarvestMachineInventoryView;
 import Entities.machines.Machine;
 import Entities.markets.Market;
 import Entities.markets.MarketView;
 import inventory.InventoryView;
+import recipes.Recipe;
 import recipes.RecipeManager;
 
 public class GameController {
@@ -44,7 +47,7 @@ public class GameController {
                     machine.performAction();
 
                     if (machine.isFragile() && !machine.isBroken()) {
-                        if (Math.random() < 0.001) {
+                        if (Math.random() < 0.05) {
                             machine.setBroken(true);
                             JOptionPane.showMessageDialog(view,
                                     "Machine at position" + machine.getPosition() + " is broken!");
@@ -98,7 +101,8 @@ public class GameController {
         private void toggleInventoryView() {
             if (inventoryView == null || !inventoryView.isVisible()) {
                 // Open inventory view
-                inventoryView = new InventoryView(model.getPlayer().getInventory(), RecipeManager.createRecipes());
+                inventoryView = new InventoryView(model.getPlayer().getInventory(),
+                        RecipeManager.getAvailableRecipes());
             } else {
                 // Close inventory view
                 inventoryView.dispose();
@@ -146,11 +150,19 @@ public class GameController {
                     harvestMachine.setTargetResourcePosition(selectedResource);
                 }
 
-                // Place the machine on the grid
-                selectedMachine.setPosition(targetPosition);
-                if (selectedMachine instanceof HarvestMachine) {
-                    ((HarvestMachine) selectedMachine).setModel(model);
+                // Handle FactoryMachine logic
+                if (selectedMachine instanceof FactoryMachine factoryMachine) {
+                    Recipe selectedRecipe = selectRecipe();
+                    if (selectedRecipe == null) {
+                        return; // Player cancelled recipe selection
+                    }
+                    factoryMachine.setSelectedRecipe(selectedRecipe);
                 }
+
+                // Place the machine on the grid
+                selectedMachine.setModel(model);
+                selectedMachine.setPosition(targetPosition);
+
                 model.getGrid().addEntity(selectedMachine);
                 model.getPlayer().getInventory().getMachines().remove(selectedMachine);
 
@@ -159,6 +171,17 @@ public class GameController {
             } else {
                 JOptionPane.showMessageDialog(view, "Cannot place machine here!");
             }
+        }
+
+        private Recipe selectRecipe() {
+            return (Recipe) JOptionPane.showInputDialog(
+                    view,
+                    "Select a recipe for the FactoryMachine:",
+                    "Factory Machine Recipe",
+                    JOptionPane.PLAIN_MESSAGE,
+                    null,
+                    RecipeManager.getAvailableRecipes().toArray(),
+                    null);
         }
 
         /**
@@ -210,8 +233,18 @@ public class GameController {
             } else if (entity instanceof Market market) {
                 new MarketView(market, model.getPlayer().getInventory());
             } else if (entity instanceof Machine machine) {
+
+                if (machine.isBroken()) {
+                    machine.setBroken(false);
+                    JOptionPane.showMessageDialog(view, "Machine is Fixed!");
+                    return;
+                }
+
                 if (machine instanceof HarvestMachine harvestMachine) {
                     new HarvestMachineInventoryView(harvestMachine);
+                } else if (machine instanceof FactoryMachine factoryMachine) {
+                    new FactoryMachineView(factoryMachine);
+
                 }
             } else {
                 JOptionPane.showMessageDialog(view, "No interactable entity ahead!");
