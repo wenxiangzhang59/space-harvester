@@ -1,18 +1,21 @@
 package inventory;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
+import Entities.machines.Machine;
 import recipes.Recipe;
 
 public class Inventory {
     private final Map<String, Integer> resources; // Stores the quantity of each resource
-    private final Map<String, Integer> machines; // Stores the quantity of each machine
+    private final List<Machine> machines; // Stores the quantity of each machine
     private int money; // Tracks the player's current money
 
     public Inventory() {
         this.resources = new HashMap<>();
-        this.machines = new HashMap<>();
+        this.machines = new ArrayList<>();
         this.money = 0; // Initialize with zero money
     }
 
@@ -44,11 +47,8 @@ public class Inventory {
      * @param machineName The name of the machine.
      * @param quantity    The quantity to add (can be negative to deduct).
      */
-    public void addMachine(String machineName, int quantity) {
-        machines.put(machineName, machines.getOrDefault(machineName, 0) + quantity);
-        if (machines.get(machineName) <= 0) {
-            machines.remove(machineName); // Remove machine if quantity is zero or less
-        }
+    public void addMachine(Machine machine) {
+        machines.add(machine);
     }
 
     /**
@@ -56,7 +56,7 @@ public class Inventory {
      *
      * @return A map of machine names to their quantities.
      */
-    public Map<String, Integer> getMachines() {
+    public List<Machine> getMachines() {
         return machines;
     }
 

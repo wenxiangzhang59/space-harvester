@@ -1,5 +1,7 @@
 package core;
 
+import java.util.List;
+import java.awt.Point;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 
@@ -11,6 +13,8 @@ import Entities.Resource;
 import Entities.Entity.Direction;
 import Entities.Resources.LaboriousResource;
 import Entities.Resources.TimedResource;
+import Entities.machines.HarvestMachine;
+import Entities.machines.HarvestMachineInventoryView;
 import Entities.machines.Machine;
 import Entities.markets.Market;
 import Entities.markets.MarketView;
@@ -59,14 +63,29 @@ public class GameController {
         @Override
         public void keyPressed(KeyEvent e) {
             switch (e.getKeyCode()) {
-                case KeyEvent.VK_UP -> model.movePlayer(Direction.UP);
-                case KeyEvent.VK_DOWN -> model.movePlayer(Direction.DOWN);
-                case KeyEvent.VK_LEFT -> model.movePlayer(Direction.LEFT);
-                case KeyEvent.VK_RIGHT -> model.movePlayer(Direction.RIGHT);
-                case KeyEvent.VK_SPACE -> handleInteraction();
-                case KeyEvent.VK_I -> toggleInventoryView();
-                default -> {
-                }
+                case KeyEvent.VK_UP:
+                    model.movePlayer(Direction.UP);
+                    break;
+                case KeyEvent.VK_DOWN:
+                    model.movePlayer(Direction.DOWN);
+                    break;
+                case KeyEvent.VK_LEFT:
+                    model.movePlayer(Direction.LEFT);
+                    break;
+                case KeyEvent.VK_RIGHT:
+                    model.movePlayer(Direction.RIGHT);
+                    break;
+                case KeyEvent.VK_SPACE:
+                    handleInteraction();
+                    break;
+                case KeyEvent.VK_I:
+                    toggleInventoryView();
+                    break;
+                case KeyEvent.VK_P:
+                    handlePlaceMachine();
+                    break;
+                default:
+                    break;
             }
             view.updateView();
         }
@@ -87,6 +106,69 @@ public class GameController {
             }
         }
 
+        private void handlePlaceMachine() {
+            List<Machine> machines = model.getPlayer().getInventory().getMachines();
+            if (machines.isEmpty()) {
+                JOptionPane.showMessageDialog(view, "No machines in inventory!");
+                return;
+            }
+
+            Machine selectedMachine = (Machine) JOptionPane.showInputDialog(
+                    view,
+                    "Select a machine to place:",
+                    "Place Machine",
+                    JOptionPane.PLAIN_MESSAGE,
+                    null,
+                    machines.toArray(),
+                    null);
+
+            if (selectedMachine == null) {
+                return; // Player cancelled
+            }
+
+            Point targetPosition = model.getPlayer().getPosition();
+            targetPosition.translate(
+                    model.getPlayer().getDirection().getOffset().x,
+                    model.getPlayer().getDirection().getOffset().y);
+
+            if (model.getGrid().getEntityAt(targetPosition) == null) {
+                model.getGrid().addEntity(selectedMachine);
+                model.getPlayer().getInventory().getMachines().remove(selectedMachine);
+                selectedMachine.setPosition(targetPosition);
+
+                if (selectedMachine instanceof HarvestMachine) {
+                    handleTargetResourceSelection((HarvestMachine) selectedMachine);
+                }
+
+                view.updateView();
+                JOptionPane.showMessageDialog(view, "Machine placed successfully!");
+            } else {
+                JOptionPane.showMessageDialog(view, "Cannot place machine here!");
+            }
+        }
+
+        private void handleTargetResourceSelection(HarvestMachine machine) {
+            List<Point> nearbyResources = model.getGrid().getNearbyResources(machine.getPosition());
+            if (nearbyResources.isEmpty()) {
+                JOptionPane.showMessageDialog(view, "No resources nearby for this machine to harvest!");
+                return;
+            }
+
+            Point selectedResource = (Point) JOptionPane.showInputDialog(
+                    view,
+                    "Select a resource for this machine to harvest:",
+                    "Select Resource",
+                    JOptionPane.PLAIN_MESSAGE,
+                    null,
+                    nearbyResources.toArray(),
+                    null);
+
+            if (selectedResource != null) {
+                machine.setTargetResourcePosition(selectedResource);
+                JOptionPane.showMessageDialog(view, "Machine is now targeting resource at: " + selectedResource);
+            }
+        }
+
         /**
          * Handles interaction with the entity in front of the player.
          */
@@ -101,6 +183,10 @@ public class GameController {
                 }
             } else if (entity instanceof Market market) {
                 new MarketView(market, model.getPlayer().getInventory());
+            } else if (entity instanceof Machine machine) {
+                if (machine instanceof HarvestMachine harvestMachine) {
+                    new HarvestMachineInventoryView(harvestMachine);
+                }
             } else {
                 JOptionPane.showMessageDialog(view, "No interactable entity ahead!");
             }

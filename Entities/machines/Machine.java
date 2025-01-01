@@ -72,4 +72,9 @@ public abstract class Machine extends Entity {
     public void repair() {
     };
 
+    public String toString() {
+        return getClass().getSimpleName() + " (Capacity: " + maxCapacity + ", Speed: " + speedMultiplier + ", Fragile: "
+                + isFragile + ")";
+    }
+
 }
