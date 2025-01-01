@@ -160,10 +160,9 @@ public class GameController {
                 }
 
                 // Place the machine on the grid
+                selectedMachine.setModel(model);
                 selectedMachine.setPosition(targetPosition);
-                if (selectedMachine instanceof HarvestMachine) {
-                    ((HarvestMachine) selectedMachine).setModel(model);
-                }
+
                 model.getGrid().addEntity(selectedMachine);
                 model.getPlayer().getInventory().getMachines().remove(selectedMachine);
 
