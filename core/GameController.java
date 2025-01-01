@@ -1,12 +1,21 @@
 package core;
 
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
+import java.util.Queue;
+import java.util.Set;
 import java.awt.Point;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
+import java.awt.event.MouseAdapter;
 
 import javax.swing.JOptionPane;
 import javax.swing.Timer;
+
+import java.awt.event.MouseEvent;
 
 import Entities.Entity;
 import Entities.Resource;
@@ -33,6 +42,7 @@ public class GameController {
         this.model = model;
         this.view = view;
 
+        view.addMouseListener(new MouseHandler());
         view.addKeyListener(new KeyHandler());
         view.setFocusable(true);
         view.requestFocusInWindow();
@@ -330,6 +340,82 @@ public class GameController {
 
         @Override
         public void keyReleased(KeyEvent e) {
+        }
+    }
+
+    class MouseHandler extends MouseAdapter {
+        @Override
+        public void mouseClicked(MouseEvent e) {
+            int gridSize = model.getGrid().getGridSize();
+            int cellSize = 50;
+
+            int clickedX = e.getX() / cellSize;
+            int clickedY = e.getY() / cellSize;
+
+            if (clickedX >= 0 && clickedX < gridSize && clickedY >= 0 && clickedY < gridSize) {
+                Point target = new Point(clickedX, clickedY);
+                if (model.getGrid().getEntityAt(target) == null) {
+                    findAndMovePlayerToTarget(target);
+                }
+            }
+        }
+
+        private void findAndMovePlayerToTarget(Point target) {
+            Point start = model.getPlayer().getPosition();
+            Queue<Point> queue = new LinkedList<>();
+            Set<Point> visited = new HashSet<>();
+            Map<Point, Point> cameFrom = new HashMap<>();
+
+            queue.add(start);
+            visited.add(start);
+
+            while (!queue.isEmpty()) {
+                Point current = queue.poll();
+                if (current.equals(target)) {
+                    break;
+                }
+
+                for (Direction direction : Direction.values()) {
+                    Point neighbor = new Point(
+                            current.x + direction.getOffset().x,
+                            current.y + direction.getOffset().y);
+
+                    if (visited.contains(neighbor) || model.getGrid().getEntityAt(neighbor) != null ||
+                            model.getGrid().getEntityAt(neighbor) != null) {
+                        continue;
+                    }
+
+                    visited.add(neighbor);
+                    queue.add(neighbor);
+                    cameFrom.put(neighbor, current);
+                }
+            }
+
+            if (!cameFrom.containsKey(target)) {
+                JOptionPane.showMessageDialog(view, "No path to target!");
+                return;
+            }
+
+            LinkedList<Point> path = new LinkedList<>();
+            Point step = target;
+            while (!step.equals(start)) {
+                path.addFirst(step);
+                step = cameFrom.get(step);
+            }
+
+            Timer moveTimer = new Timer(200, e -> {
+                if (!path.isEmpty()) {
+                    Point nextStep = path.removeFirst();
+                    int dx = nextStep.x - model.getPlayer().getPosition().x;
+                    int dy = nextStep.y - model.getPlayer().getPosition().y;
+
+                    model.getPlayer().move(dx, dy, model.getGrid().getGridSize(), model.getGrid());
+                    view.updateView();
+                } else {
+                    ((Timer) e.getSource()).stop();
+                }
+            });
+            moveTimer.start();
         }
     }
 }
