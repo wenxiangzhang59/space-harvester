@@ -14,7 +14,7 @@ public abstract class Machine extends Entity {
         MACHINE_TYPES.put("Basic", new MachineAttributes(50, 1.0, false));
         MACHINE_TYPES.put("XL", new MachineAttributes(100, 0.8, false));
         MACHINE_TYPES.put("Fragile", new MachineAttributes(50, 0.8, true));
-        MACHINE_TYPES.put("Fast", new MachineAttributes(50, 1.2, true));
+        MACHINE_TYPES.put("Fast", new MachineAttributes(80, 1.2, false));
     }
 
     protected int maxCapacity;
