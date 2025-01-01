@@ -3,10 +3,14 @@ package core;
 import Entities.Entity.Direction;
 
 import java.awt.Point;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
 
 import Entities.Entity;
 import Entities.Player;
 import Entities.Resource;
+import Entities.machines.Machine;
 
 /**
  * The GameModel class represents the core model of the game,
@@ -99,8 +103,52 @@ public class GameModel {
         }
     }
 
-    public void saveGame(String string) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'saveGame'");
+    public void saveGame(String filePath) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+            // Save Player information
+            writer.write("Player\n");
+            writer.write("Position:" + player.getPosition().x + "," + player.getPosition().y + "\n");
+            writer.write("Direction:" + player.getDirection() + "\n");
+
+            // Save Inventory information
+            writer.write("Inventory\n");
+            writer.write("Money:" + player.getInventory().getMoney() + "\n");
+
+            writer.write("Resources:\n");
+            for (var entry : player.getInventory().getResources().entrySet()) {
+                writer.write(entry.getKey() + ":" + entry.getValue() + "\n");
+            }
+
+            writer.write("Machines:\n");
+            for (Machine machine : player.getInventory().getMachines()) {
+                writer.write(machine.getClass().getSimpleName() + "," +
+                        machine.getPosition().x + "," +
+                        machine.getPosition().y + "," +
+                        machine.getWorkSpeed() + "," +
+                        machine.getMaxCapacity() + "," +
+                        machine.isBroken() + "\n");
+            }
+
+            // Save Grid information
+            writer.write("Grid\n");
+            writer.write("Size:" + grid.getGridSize() + "\n");
+
+            for (Entity entity : grid.getAllEntities()) {
+                if (entity instanceof Resource resource) {
+                    writer.write("Resource:" + resource.getType() + "," +
+                            resource.getPosition().x + "," +
+                            resource.getPosition().y + "," +
+                            resource.isAvailable() + "\n");
+                } else if (entity instanceof Machine machine) {
+                    writer.write("Machine:" + machine.getClass().getSimpleName() + "," +
+                            machine.getType() + ",";
+                }
+            }
+
+            writer.write("End\n");
+            System.out.println("Game saved successfully to " + filePath);
+        } catch (IOException e) {
+            System.err.println("Error saving game: " + e.getMessage());
+        }
     }
 }
