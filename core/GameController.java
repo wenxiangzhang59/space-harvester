@@ -47,7 +47,7 @@ public class GameController {
                     machine.performAction();
 
                     if (machine.isFragile() && !machine.isBroken()) {
-                        if (Math.random() < 0.001) {
+                        if (Math.random() < 0.05) {
                             machine.setBroken(true);
                             JOptionPane.showMessageDialog(view,
                                     "Machine at position" + machine.getPosition() + " is broken!");
@@ -233,6 +233,13 @@ public class GameController {
             } else if (entity instanceof Market market) {
                 new MarketView(market, model.getPlayer().getInventory());
             } else if (entity instanceof Machine machine) {
+
+                if (machine.isBroken()) {
+                    machine.setBroken(false);
+                    JOptionPane.showMessageDialog(view, "Machine is Fixed!");
+                    return;
+                }
+
                 if (machine instanceof HarvestMachine harvestMachine) {
                     new HarvestMachineInventoryView(harvestMachine);
                 } else if (machine instanceof FactoryMachine factoryMachine) {
