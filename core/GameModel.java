@@ -256,8 +256,15 @@ public class GameModel {
         if (grid == null || player == null) {
             throw new IllegalStateException("Failed to load game: Missing critical data (Player or Grid).");
         }
+        GameModel gameModel = new GameModel(grid, player);
 
-        return new GameModel(grid, player);
+        for (Entity entity : grid.getAllEntities()) {
+            if (entity instanceof Machine) {
+                ((Machine) entity).setModel(gameModel);
+            }
+        }
+
+        return gameModel;
     }
 
     private static Map<String, Integer> parseInventory(String inventoryString) {
