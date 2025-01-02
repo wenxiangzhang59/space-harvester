@@ -15,6 +15,8 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
+import javax.swing.text.html.StyleSheet;
+
 import Entities.Entity;
 import Entities.Player;
 import Entities.Resource;
@@ -24,6 +26,7 @@ import Entities.machines.Machine;
 import inventory.Inventory;
 import recipes.InstantaneousRecipe;
 import recipes.Recipe;
+import recipes.RecipeManager;
 
 /**
  * The GameModel class represents the core model of the game,
@@ -117,21 +120,24 @@ public class GameModel {
     }
 
     public void saveGame(String filePath) {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
-            // Serialize player
-            writer.write("Player:\n");
-            writer.write(player.serialize());
-            writer.write("\n");
+        new Thread(() -> {
+            try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+                // Serialize player
+                writer.write("Player:\n");
+                writer.write(player.serialize());
+                writer.write("\n");
 
-            // Serialize grid
-            writer.write("Grid:\n");
-            writer.write(grid.serialize());
-            writer.write("\n");
+                // Serialize grid
+                writer.write("Grid:\n");
+                writer.write(grid.serialize());
+                writer.write("\n");
 
-            System.out.println("Game saved successfully to " + filePath);
-        } catch (IOException e) {
-            System.err.println("Error saving game: " + e.getMessage());
-        }
+                System.out.println("Game saved successfully to " + filePath);
+            } catch (IOException e) {
+                System.err.println("Error saving game: " + e.getMessage());
+            }
+        }).start();
+
     }
 
     public static GameModel loadGame(String filePath) throws IOException {
@@ -142,56 +148,93 @@ public class GameModel {
         Player player = null;
 
         while ((line = reader.readLine()) != null) {
+            line = line.trim(); // Trim any leading/trailing whitespace
+            if (line.isEmpty())
+                continue; // Skip empty lines
+
             if (line.startsWith("Player:")) {
-                // Read player data
+                // Parse player data
                 line = reader.readLine();
                 String[] playerData = line.split(",|;");
-                Point playerPosition = new Point(Integer.parseInt(playerData[1]), Integer.parseInt(playerData[2]));
-                Direction playerDirection = Direction.valueOf(playerData[4]);
+                Point playerPosition = new Point(
+                        Integer.parseInt(playerData[1].split(":")[1]),
+                        Integer.parseInt(playerData[2]));
+                Direction playerDirection = Direction.valueOf(playerData[3].split(":")[1]);
 
-                // Read inventory data
-                reader.readLine(); // Skip "Inventory:" line
+                // Parse inventory data
                 Inventory inventory = new Inventory();
-                line = reader.readLine();
-                while (line != null && !line.startsWith("Machines:")) {
+                reader.readLine(); // Skip "Inventory:" line
+                while ((line = reader.readLine()) != null && !line.startsWith("Machines:")) {
                     if (line.startsWith("Money:")) {
                         inventory.addMoney(Integer.parseInt(line.split(":")[1]));
-                    } else {
+                    } else if (line.startsWith("Resources:")) {
+                        line = reader.readLine();// Skip "Resources:" line
+                    } else if (!line.isEmpty() && line.contains(":")) {
                         String[] resourceData = line.split(":");
                         inventory.addResource(resourceData[0], Integer.parseInt(resourceData[1]));
                     }
+                }
+
+                // Parse machines in inventory
+                while (line != null && (line.startsWith("FactoryMachine,") || line.startsWith("HarvestMachine,"))) {
+                    if (line.startsWith("FactoryMachine,")) {
+                        String[] factoryData = line.split(",");
+                        Point position = new Point(
+                                Integer.parseInt(factoryData[1]),
+                                Integer.parseInt(factoryData[2]));
+                        String machineType = factoryData[3];
+                        Recipe recipe = parseRecipe(factoryData[4]);
+                        Map<String, Integer> materials = parseInventory(factoryData[5]);
+                        Map<String, Integer> outputs = parseInventory(factoryData[6]);
+                        FactoryMachine factoryMachine = createFactoryMachine(position, machineType, recipe, materials,
+                                outputs);
+                        inventory.addMachine(factoryMachine);
+                    } else if (line.startsWith("HarvestMachine,")) {
+                        String[] machineData = line.split(",");
+                        Point position = new Point(
+                                Integer.parseInt(machineData[1]),
+                                Integer.parseInt(machineData[2]));
+                        Point targetResourcePosition = machineData[3].equals("null") ? null
+                                : new Point(Integer.parseInt(machineData[3]), Integer.parseInt(machineData[4]));
+                        String machineType = machineData[5];
+                        Map<String, Integer> inventoryData = parseInventory(machineData[6]);
+                        HarvestMachine harvestMachine = createHarvestMachine(position, targetResourcePosition,
+                                machineType, inventoryData);
+                        inventory.addMachine(harvestMachine);
+                    }
                     line = reader.readLine();
                 }
+
                 player = new Player(playerPosition, playerDirection, inventory);
             } else if (line.startsWith("Grid:")) {
-                // Read grid data
-                line = reader.readLine();
+                // Parse grid data
+                line = reader.readLine(); // Read grid size
                 int gridSize = Integer.parseInt(line.split(":")[1]);
                 grid = new Grid(gridSize);
 
                 reader.readLine(); // Skip "Entities:" line
-                while ((line = reader.readLine()) != null && !line.equals("null")) {
+                while ((line = reader.readLine()) != null && !line.equals("End")) {
                     if (line.startsWith("Resource,")) {
                         String[] resourceData = line.split(",");
                         String inventoryName = resourceData[1].split(":")[1];
                         Point resourcePosition = new Point(
                                 Integer.parseInt(resourceData[2].split(":")[1]),
-                                Integer.parseInt(resourceData[3].split(":")[1]));
-                        Resource resource = creatResource(inventoryName, resourcePosition);
+                                Integer.parseInt(resourceData[3]));
+                        Resource resource = createResource(inventoryName, resourcePosition);
                         grid.addEntity(resource);
-                    } else if (line.startsWith("HarvestMachine")) {
+                    } else if (line.startsWith("HarvestMachine,")) {
                         String[] machineData = line.split(",");
                         Point position = new Point(
                                 Integer.parseInt(machineData[1]),
                                 Integer.parseInt(machineData[2]));
+                        Point targetResourcePosition = machineData[3].equals("null") ? null
+                                : new Point(Integer.parseInt(machineData[3]), Integer.parseInt(machineData[4]));
                         String machineType = machineData[5];
-                        Point targetResource = new Point(
-                                Integer.parseInt(machineData[3]),
-                                Integer.parseInt(machineData[4]));
-                        Map<String, Integer> inventory = parseInventory(machineData[6]);
-                        HarvestMachine machine = createHarvestMachine(position, targetResource, machineType, inventory);
-                        grid.addEntity(machine);
-                    } else if (line.startsWith("FactoryMachine")) {
+                        Map<String, Integer> inventoryData = parseInventory(machineData[6]);
+                        HarvestMachine harvestMachine = createHarvestMachine(position, targetResourcePosition,
+                                machineType, inventoryData);
+                        grid.addEntity(harvestMachine);
+                    } else if (line.startsWith("FactoryMachine,")) {
                         String[] factoryData = line.split(",");
                         Point position = new Point(
                                 Integer.parseInt(factoryData[1]),
@@ -209,63 +252,57 @@ public class GameModel {
         }
 
         reader.close();
+
+        if (grid == null || player == null) {
+            throw new IllegalStateException("Failed to load game: Missing critical data (Player or Grid).");
+        }
+
         return new GameModel(grid, player);
     }
 
     private static Map<String, Integer> parseInventory(String inventoryString) {
         Map<String, Integer> inventory = new HashMap<>();
-        String content = inventoryString.substring(inventoryString.indexOf("[") + 1, inventoryString.indexOf("]"));
-        if (!content.isEmpty()) {
-            String[] items = content.split(",");
-            for (String item : items) {
-                String[] parts = item.split(":");
-                inventory.put(parts[0], Integer.parseInt(parts[1]));
+        if (inventoryString.contains("[")) {
+            String content = inventoryString.substring(inventoryString.indexOf("[") + 1, inventoryString.indexOf("]"));
+            if (!content.isEmpty()) {
+                String[] items = content.split(";");
+                for (String item : items) {
+                    if (!item.isEmpty()) {
+                        String[] parts = item.split(":");
+                        inventory.put(parts[0].trim(), Integer.parseInt(parts[1].trim()));
+                    }
+                }
             }
         }
         return inventory;
     }
 
     private static Recipe parseRecipe(String recipeString) {
-        String[] parts = recipeString.split(",");
-        // TODO
-        Map<String, Integer> inputs = parseInventory(parts[1].split(":\\[")[1] + "]");
-        String output = parts[2].split(":")[1];
-        int outputQuantity = Integer.parseInt(parts[3].split(":")[1]);
-        boolean isInstantaneous = Boolean.parseBoolean(parts[4].split(":")[1]);
-        return new InstantaneousRecipe(inputs, output, outputQuantity, isInstantaneous);
+        if (recipeString.contains("Index:")) {
+            int recipeIndex = Integer.parseInt(recipeString.split(":")[1].trim());
+            return RecipeManager.getAvailableRecipes().get(recipeIndex);
+        }
+        return null;
     }
 
-    public Inventory CreateInventory() {
-        // TODO: Implement this method
-        throw new UnsupportedOperationException("Not implemented yet");
-    }
-
-    public Player createPlayer(Point position, Direction direction, Inventory inventory) {
-        return new Player(position, direction, inventory);
-    }
-
-    public static HarvestMachine createHarvestMachine(Point position, Point TargetResourcePosition, String machineType,
+    public static HarvestMachine createHarvestMachine(Point position, Point targetResourcePosition, String machineType,
             Map<String, Integer> inventory) {
-        HarvestMachine newHarvestMachine = new HarvestMachine(position, machineType, null);
-
-        newHarvestMachine.setTargetResourcePosition(TargetResourcePosition);
-        newHarvestMachine.getInventory().putAll(inventory);
-
-        return newHarvestMachine;
+        HarvestMachine machine = new HarvestMachine(position, machineType, null);
+        machine.setTargetResourcePosition(targetResourcePosition);
+        machine.getInventory().putAll(inventory);
+        return machine;
     }
 
-    public static FactoryMachine createFactoryMachine(Point position, String machineType, Recipe SelectedRecipe,
+    public static FactoryMachine createFactoryMachine(Point position, String machineType, Recipe selectedRecipe,
             Map<String, Integer> materials, Map<String, Integer> outputs) {
-        FactoryMachine newFactoryMachine = new FactoryMachine(position, machineType, null);
-
-        newFactoryMachine.setSelectedRecipe(SelectedRecipe);
-        newFactoryMachine.getMaterials().putAll(materials);
-        newFactoryMachine.getOutputs().putAll(outputs);
-
-        return newFactoryMachine;
+        FactoryMachine factoryMachine = new FactoryMachine(position, machineType, null);
+        factoryMachine.setSelectedRecipe(selectedRecipe);
+        factoryMachine.getMaterials().putAll(materials);
+        factoryMachine.getOutputs().putAll(outputs);
+        return factoryMachine;
     }
 
-    public static Resource creatResource(String inventoryName, Point position) {
+    public static Resource createResource(String inventoryName, Point position) {
         switch (inventoryName) {
             case "Energy":
                 return new EnergyNode(position);
@@ -276,8 +313,7 @@ public class GameModel {
             case "Ore":
                 return new OreResource(position);
             default:
-                return null;
+                throw new IllegalArgumentException("Unknown resource type: " + inventoryName);
         }
     }
-
 }

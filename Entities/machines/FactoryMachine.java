@@ -6,6 +6,7 @@ import java.util.Map;
 
 import core.GameModel;
 import recipes.Recipe;
+import recipes.RecipeManager;
 
 public class FactoryMachine extends Machine {
     private Recipe selectedRecipe; // The recipe to be crafted
@@ -29,6 +30,10 @@ public class FactoryMachine extends Machine {
 
     public void setSelectedRecipe(Recipe selectedRecipe) {
         this.selectedRecipe = selectedRecipe;
+    }
+
+    public void setSelectedRecipe(int recipeIndex) {
+        this.selectedRecipe = RecipeManager.getAvailableRecipes().get(recipeIndex);
     }
 
     public Map<String, Integer> getMaterials() {
@@ -130,35 +135,35 @@ public class FactoryMachine extends Machine {
 
         // Serialize position and machine type
         sb.append("FactoryMachine,");
-        sb.append(position.x).append(",").append(position.y).append(",").append(getMachineType()).append("\n");
+        sb.append(position.x).append(",").append(position.y).append(",").append(getMachineType()).append(",");
 
         // Serialize selected recipe
-        sb.append("SelectedRecipe:");
+        sb.append("SelectedRecipe,");
         if (selectedRecipe != null) {
-            sb.append(selectedRecipe.serialize()).append("\n");
+            sb.append(selectedRecipe.serialize()).append(",");
         } else {
-            sb.append("null\n");
+            sb.append("null,");
         }
 
         // Serialize materials
-        sb.append("Materials:");
+        sb.append("Materials,[");
         for (Map.Entry<String, Integer> entry : materials.entrySet()) {
-            sb.append(entry.getKey()).append(":").append(entry.getValue()).append(",");
+            sb.append(entry.getKey()).append(":").append(entry.getValue()).append(";");
         }
-        if (!materials.isEmpty()) {
-            sb.setLength(sb.length() - 1); // Remove trailing comma
+        if (!inventory.isEmpty()) {
+            sb.setLength(sb.length() - 1); // Remove the trailing comma
         }
-        sb.append("\n");
+        sb.append("],");
 
         // Serialize outputs
-        sb.append("Outputs:");
+        sb.append("Outputs,[");
         for (Map.Entry<String, Integer> entry : outputs.entrySet()) {
-            sb.append(entry.getKey()).append(":").append(entry.getValue()).append(",");
+            sb.append(entry.getKey()).append(":").append(entry.getValue()).append(";");
         }
-        if (!outputs.isEmpty()) {
-            sb.setLength(sb.length() - 1); // Remove trailing comma
+        if (!inventory.isEmpty()) {
+            sb.setLength(sb.length() - 1); // Remove the trailing comma
         }
-        sb.append("\n");
+        sb.append("],");
 
         return sb.toString();
     }

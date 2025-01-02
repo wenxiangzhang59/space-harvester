@@ -74,14 +74,14 @@ public class HarvestMachine extends Machine {
         sb.append(getMachineType()).append(","); // Machine type
 
         // Add inventory information
-        sb.append("Inventory:[");
+        sb.append("Inventory,[");
         for (Map.Entry<String, Integer> entry : inventory.entrySet()) {
-            sb.append(entry.getKey()).append(":").append(entry.getValue()).append(",");
+            sb.append(entry.getKey()).append(":").append(entry.getValue()).append(";");
         }
         if (!inventory.isEmpty()) {
             sb.setLength(sb.length() - 1); // Remove the trailing comma
         }
-        sb.append("]");
+        sb.append("],");
 
         return sb.toString();
     }

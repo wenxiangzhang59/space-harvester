@@ -179,6 +179,8 @@ public class Grid implements Serializable {
         // Serialize all entities in the grid
         sb.append("Entities:\n");
         for (Entity entity : entities.values()) {
+            if (entity instanceof Player)
+                continue; // Skip serializing the player
             sb.append(entity.serialize()).append("\n");
         }
 

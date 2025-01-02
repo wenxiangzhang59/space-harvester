@@ -111,8 +111,10 @@ public class Player extends Entity {
      * @param direction The new direction to set for the player
      */
     public void setDirection(Direction direction) {
-        if (isBlocked)
+        if (isBlocked) {
+            System.out.println("Player is blocked, cannot change direction.");
             return;
+        }
         this.direction = direction;
     }
 
