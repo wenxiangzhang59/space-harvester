@@ -144,4 +144,10 @@ public class Market extends Entity {
         g.drawRect(position.x * 50 + 10, position.y * 50 + 10, 30, 30);
         g.drawString("M", position.x * 50 + 15, position.y * 50 + 30); // Label for market
     }
+
+    @Override
+    public String serialize() {
+        // TODO Auto-generated method stub
+        return null;
+    }
 }

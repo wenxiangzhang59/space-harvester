@@ -3,7 +3,9 @@ package Entities;
 import java.awt.Graphics;
 import java.awt.Point;
 
-public abstract class Entity {
+import interfaces.Serializable;
+
+public abstract class Entity implements Serializable {
     protected final Point position;
 
     public Entity(Point position) {

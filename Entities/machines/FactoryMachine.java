@@ -6,6 +6,7 @@ import java.util.Map;
 
 import core.GameModel;
 import recipes.Recipe;
+import recipes.RecipeManager;
 
 public class FactoryMachine extends Machine {
     private Recipe selectedRecipe; // The recipe to be crafted
@@ -29,6 +30,10 @@ public class FactoryMachine extends Machine {
 
     public void setSelectedRecipe(Recipe selectedRecipe) {
         this.selectedRecipe = selectedRecipe;
+    }
+
+    public void setSelectedRecipe(int recipeIndex) {
+        this.selectedRecipe = RecipeManager.getAvailableRecipes().get(recipeIndex);
     }
 
     public Map<String, Integer> getMaterials() {
@@ -123,4 +128,44 @@ public class FactoryMachine extends Machine {
         g.drawRect(position.x * 50 + 10, position.y * 50 + 10, 30, 30);
         g.drawString("F", position.x * 50 + 15, position.y * 50 + 30); // "F" for Factory
     }
+
+    @Override
+    public String serialize() {
+        StringBuilder sb = new StringBuilder();
+
+        // Serialize position and machine type
+        sb.append("FactoryMachine,");
+        sb.append(position.x).append(",").append(position.y).append(",").append(getMachineType()).append(",");
+
+        // Serialize selected recipe
+        sb.append("SelectedRecipe,");
+        if (selectedRecipe != null) {
+            sb.append(selectedRecipe.serialize()).append(",");
+        } else {
+            sb.append("null,");
+        }
+
+        // Serialize materials
+        sb.append("Materials,[");
+        for (Map.Entry<String, Integer> entry : materials.entrySet()) {
+            sb.append(entry.getKey()).append(":").append(entry.getValue()).append(";");
+        }
+        if (!inventory.isEmpty()) {
+            sb.setLength(sb.length() - 1); // Remove the trailing comma
+        }
+        sb.append("],");
+
+        // Serialize outputs
+        sb.append("Outputs,[");
+        for (Map.Entry<String, Integer> entry : outputs.entrySet()) {
+            sb.append(entry.getKey()).append(":").append(entry.getValue()).append(";");
+        }
+        if (!inventory.isEmpty()) {
+            sb.setLength(sb.length() - 1); // Remove the trailing comma
+        }
+        sb.append("],");
+
+        return sb.toString();
+    }
+
 }

@@ -1,6 +1,7 @@
 package Entities.machines;
 
 import java.awt.*;
+import java.util.Map;
 
 import Entities.Resource;
 import core.GameModel;
@@ -61,5 +62,27 @@ public class HarvestMachine extends Machine {
         g.setColor(Color.BLACK);
         g.drawRect(position.x * 50 + 10, position.y * 50 + 10, 30, 30);
         g.drawString("H", position.x * 50 + 15, position.y * 50 + 30); // Label for the machine
+    }
+
+    @Override
+    public String serialize() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("HarvestMachine,");
+        sb.append(position.x).append(",").append(position.y).append(","); // Position
+        sb.append(targetResourcePosition != null ? targetResourcePosition.x + "," + targetResourcePosition.y : "null")
+                .append(","); // Target resource position
+        sb.append(getMachineType()).append(","); // Machine type
+
+        // Add inventory information
+        sb.append("Inventory,[");
+        for (Map.Entry<String, Integer> entry : inventory.entrySet()) {
+            sb.append(entry.getKey()).append(":").append(entry.getValue()).append(";");
+        }
+        if (!inventory.isEmpty()) {
+            sb.setLength(sb.length() - 1); // Remove the trailing comma
+        }
+        sb.append("],");
+
+        return sb.toString();
     }
 }

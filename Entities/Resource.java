@@ -73,4 +73,14 @@ public abstract class Resource extends Entity {
         }
     }
 
+    @Override
+    public String serialize() {
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("Resource,");
+        sb.append("InventoryName:").append(inventoryName).append(","); // Serialize inventory name
+        sb.append("Position:").append(position.x).append(",").append(position.y).append(","); // Serialize position
+        return sb.toString();
+    }
+
 }
