@@ -26,6 +26,7 @@ public class MainPanel extends JPanel {
         // Add Save Button (top-left)
         JPanel topPanel = new JPanel(new BorderLayout());
         JButton saveButton = new JButton("Save");
+        saveButton.setFocusable(false); // Remove focus border
         saveButton.setPreferredSize(new Dimension(80, 30)); // Set smaller size
         saveButton.addActionListener(new ActionListener() {
             @Override
