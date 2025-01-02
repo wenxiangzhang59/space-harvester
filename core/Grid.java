@@ -171,7 +171,17 @@ public class Grid implements Serializable {
 
     @Override
     public String serialize() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'serialize'");
+        StringBuilder sb = new StringBuilder();
+
+        // Serialize grid size
+        sb.append("GridSize:").append(gridSize).append("\n");
+
+        // Serialize all entities in the grid
+        sb.append("Entities:\n");
+        for (Entity entity : entities.values()) {
+            sb.append(entity.serialize()).append("\n");
+        }
+
+        return sb.toString();
     }
 }

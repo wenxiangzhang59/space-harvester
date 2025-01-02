@@ -12,6 +12,7 @@ import core.Grid;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.IOException;
 
 public class WelcomeScreen {
 
@@ -97,7 +98,20 @@ public class WelcomeScreen {
     private void handleContinueGame() {
         // Logic to load and continue the saved game
         System.out.println("Continuing saved game...");
-        // Replace with actual game loading logic
+        // Close the welcome screen
+        frame.dispose();
+
+        // Start a new game
+        SwingUtilities.invokeLater(() -> {
+            try {
+                GameModel model = GameModel.loadGame("./savedGames/saved_game.txt");
+                GameView view = new GameView(model);
+                new GameController(model, view); // Connect the controller
+            } catch (IOException ex) {
+                ex.printStackTrace();
+                JOptionPane.showMessageDialog(frame, "Failed to load saved game.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
     }
 
     private void handleNewGame() {

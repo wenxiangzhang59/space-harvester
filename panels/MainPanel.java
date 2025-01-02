@@ -30,12 +30,8 @@ public class MainPanel extends JPanel {
         saveButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                try {
-                    model.saveGame("saved_game.dat");
-                    System.out.println("Game saved successfully.");
-                } catch (IOException ex) {
-                    System.err.println("Failed to save the game: " + ex.getMessage());
-                }
+                model.saveGame("./savedGames/saved_game.txt");
+                System.out.println("Game saved successfully.");
             }
         });
 
