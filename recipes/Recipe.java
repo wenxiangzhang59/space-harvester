@@ -2,15 +2,24 @@ package recipes;
 
 import java.util.Map;
 
-public abstract class Recipe {
+import interfaces.Serializable;
+
+public abstract class Recipe implements Serializable {
+    protected static int recipeCount = 0;
+
     private final Map<String, Integer> inputs;
     private final String output;
     private final int outputQuantity;
+
+    private final int index; // counter of how many Recipes have been made.
 
     public Recipe(Map<String, Integer> inputs, String output, int outputQuantity) {
         this.inputs = inputs;
         this.output = output;
         this.outputQuantity = outputQuantity;
+
+        // Assign a unique index and increment the counter
+        this.index = Recipe.recipeCount++;
     }
 
     public Map<String, Integer> getInputs() {
@@ -46,4 +55,10 @@ public abstract class Recipe {
                 ", isInstantaneous=" + isInstantaneous() +
                 '}';
     }
+
+    @Override
+    public String serialize() {
+        return "Recipe,Index," + index;
+    }
+
 }

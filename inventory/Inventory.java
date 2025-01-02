@@ -6,9 +6,10 @@ import java.util.List;
 import java.util.Map;
 
 import Entities.machines.Machine;
+import interfaces.Serializable;
 import recipes.Recipe;
 
-public class Inventory {
+public class Inventory implements Serializable {
     private final Map<String, Integer> resources; // Stores the quantity of each resource
     private final List<Machine> machines; // Stores the quantity of each machine
     private int money; // Tracks the player's current money
@@ -113,4 +114,27 @@ public class Inventory {
     public int getMoney() {
         return money;
     }
+
+    @Override
+    public String serialize() {
+        StringBuilder sb = new StringBuilder();
+
+        // Serialize money
+        sb.append("Money:").append(money).append("\n");
+
+        // Serialize resources
+        sb.append("Resources:\n");
+        for (Map.Entry<String, Integer> entry : resources.entrySet()) {
+            sb.append(entry.getKey()).append(":").append(entry.getValue()).append("\n");
+        }
+
+        // Serialize machines
+        sb.append("Machines:\n");
+        for (Machine machine : machines) {
+            sb.append(machine.serialize()).append("\n");
+        }
+
+        return sb.toString();
+    }
+
 }

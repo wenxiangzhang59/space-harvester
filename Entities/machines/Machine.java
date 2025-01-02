@@ -25,6 +25,7 @@ public abstract class Machine extends Entity {
     protected GameModel model;
     protected double progress;
     protected final double harvestTime;
+    protected final String machineType;
 
     public Machine(Point position, String machineType, GameModel model) {
         super(position);
@@ -37,10 +38,15 @@ public abstract class Machine extends Entity {
         this.isBroken = false;
         this.inventory = new HashMap<>();
         this.harvestTime = 1000.0;
+        this.machineType = machineType;
     }
 
     public void setModel(GameModel model) {
         this.model = model;
+    }
+
+    public String getMachineType() {
+        return machineType;
     }
 
     public GameModel getModel() {

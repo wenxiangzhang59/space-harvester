@@ -11,6 +11,7 @@ import Entities.Resources.MetalResource;
 import Entities.Resources.OreResource;
 import Entities.Resources.OxygenSupply;
 import Entities.markets.Market;
+import interfaces.Serializable;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -23,7 +24,7 @@ import java.awt.Point;
  *
  * @author Wenxiang Zhang
  */
-public class Grid {
+public class Grid implements Serializable {
     // The size of the grid (width and height)
     private final int gridSize;
 
@@ -166,5 +167,23 @@ public class Grid {
                 nearbyResources.add(newPosition);
         }
         return nearbyResources;
+    }
+
+    @Override
+    public String serialize() {
+        StringBuilder sb = new StringBuilder();
+
+        // Serialize grid size
+        sb.append("GridSize:").append(gridSize).append("\n");
+
+        // Serialize all entities in the grid
+        sb.append("Entities:\n");
+        for (Entity entity : entities.values()) {
+            if (entity instanceof Player)
+                continue; // Skip serializing the player
+            sb.append(entity.serialize()).append("\n");
+        }
+
+        return sb.toString();
     }
 }
