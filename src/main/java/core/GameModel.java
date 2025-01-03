@@ -15,8 +15,6 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.swing.text.html.StyleSheet;
-
 import Entities.Entity;
 import Entities.Player;
 import Entities.Resource;
@@ -24,7 +22,6 @@ import Entities.machines.FactoryMachine;
 import Entities.machines.HarvestMachine;
 import Entities.machines.Machine;
 import inventory.Inventory;
-import recipes.InstantaneousRecipe;
 import recipes.Recipe;
 import recipes.RecipeManager;
 
@@ -175,15 +172,19 @@ public class GameModel {
                     }
                 }
 
+                if (line.startsWith("Machines:")) {
+                    line = reader.readLine();
+                }
                 // Parse machines in inventory
                 while (line != null && (line.startsWith("FactoryMachine,") || line.startsWith("HarvestMachine,"))) {
+                    System.out.println("Parsing machine: " + line);
                     if (line.startsWith("FactoryMachine,")) {
                         String[] factoryData = line.split(",");
                         Point position = new Point(
                                 Integer.parseInt(factoryData[1]),
                                 Integer.parseInt(factoryData[2]));
                         String machineType = factoryData[3];
-                        Recipe recipe = parseRecipe(factoryData[4]);
+                        Recipe recipe = parseRecipe(factoryData[5]);
                         Map<String, Integer> materials = parseInventory(factoryData[5]);
                         Map<String, Integer> outputs = parseInventory(factoryData[6]);
                         FactoryMachine factoryMachine = createFactoryMachine(position, machineType, recipe, materials,
@@ -204,7 +205,7 @@ public class GameModel {
                     }
                     line = reader.readLine();
                 }
-
+                System.out.println("Parsed Inventory," + inventory.serialize());
                 player = new Player(playerPosition, playerDirection, inventory);
             } else if (line.startsWith("Grid:")) {
                 // Parse grid data
@@ -230,7 +231,7 @@ public class GameModel {
                         Point targetResourcePosition = machineData[3].equals("null") ? null
                                 : new Point(Integer.parseInt(machineData[3]), Integer.parseInt(machineData[4]));
                         String machineType = machineData[5];
-                        Map<String, Integer> inventoryData = parseInventory(machineData[6]);
+                        Map<String, Integer> inventoryData = parseInventory(machineData[7]);
                         HarvestMachine harvestMachine = createHarvestMachine(position, targetResourcePosition,
                                 machineType, inventoryData);
                         grid.addEntity(harvestMachine);
@@ -240,9 +241,10 @@ public class GameModel {
                                 Integer.parseInt(factoryData[1]),
                                 Integer.parseInt(factoryData[2]));
                         String machineType = factoryData[3];
-                        Recipe recipe = parseRecipe(factoryData[4]);
-                        Map<String, Integer> materials = parseInventory(factoryData[5]);
-                        Map<String, Integer> outputs = parseInventory(factoryData[6]);
+                        Recipe recipe = parseRecipe(factoryData[7]);
+                        System.out.println("Parsed Recipe: " + recipe);
+                        Map<String, Integer> materials = parseInventory(factoryData[9]);
+                        Map<String, Integer> outputs = parseInventory(factoryData[11]);
                         FactoryMachine factoryMachine = createFactoryMachine(position, machineType, recipe, materials,
                                 outputs);
                         grid.addEntity(factoryMachine);
@@ -285,8 +287,9 @@ public class GameModel {
     }
 
     private static Recipe parseRecipe(String recipeString) {
-        if (recipeString.contains("Index:")) {
-            int recipeIndex = Integer.parseInt(recipeString.split(":")[1].trim());
+        // System.out.println("Parsing recipe: " + recipeString);
+        if (!recipeString.contains("null")) {
+            int recipeIndex = Integer.parseInt(recipeString);
             return RecipeManager.getAvailableRecipes().get(recipeIndex);
         }
         return null;

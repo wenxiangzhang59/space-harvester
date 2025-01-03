@@ -60,5 +60,5 @@ Resource,InventoryName:Oxygen,Position:15,15,
 HarvestMachine,7,8,7,9,Basic,Inventory,[],
 Resource,InventoryName:Energy,Position:12,13,
 Resource,InventoryName:Energy,Position:15,1,
-HarvestMachine,11,12,11,13,Fragile,Inventory,[Oxygen:2],
+HarvestMachine,11,12,11,13,Fragile,Inventory,[Oxygen:50],
 
