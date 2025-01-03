@@ -25,11 +25,11 @@
 1. Clone or download the project files.
 2. Compile the Java files:
    ```
-   javac -d bin -sourcepath src src/SpaceHarvester.java
+   javac -d build -sourcepath src/main/java src/main/java/SpaceHarvester.java
    ```
 3. Run the game:
    ```
-   java SpaceHarvester.java
+   java -cp build SpaceHarvester
    ```
 
 ## 🎮 Controls
