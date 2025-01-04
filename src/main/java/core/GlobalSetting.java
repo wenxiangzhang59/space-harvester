@@ -1,7 +1,7 @@
 package core;
 
 public class GlobalSetting {
-    public static int baseSpeed = 1; // Base speed for the game mechanics
+    public static int baseSpeed = 50; // Base speed for the game mechanics
     public static boolean showGrid = true; // Whether the grid should be displayed
     public static int initialPlayerMoney = 100; // Player's initial money
 
