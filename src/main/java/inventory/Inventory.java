@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import Entities.machines.Machine;
+import core.GlobalSetting;
 import interfaces.Serializable;
 import recipes.Recipe;
 
@@ -17,7 +18,7 @@ public class Inventory implements Serializable {
     public Inventory() {
         this.resources = new HashMap<>();
         this.machines = new ArrayList<>();
-        this.money = 10000; // Initialize with zero money
+        this.money = GlobalSetting.getInitialPlayerMoney(); // Initialize with zero money
     }
 
     /**
