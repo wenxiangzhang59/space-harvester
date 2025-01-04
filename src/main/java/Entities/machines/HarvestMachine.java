@@ -42,7 +42,7 @@ public class HarvestMachine extends Machine {
         }
 
         System.out.println("Machine is harvesting resource at " + targetResourcePosition);
-        progress += 100 * speedMultiplier;
+        progress += this.BaseSpeed * speedMultiplier;
         if (progress >= harvestTime) {
             progress = 0;
             resource.startCollection();

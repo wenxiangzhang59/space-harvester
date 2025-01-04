@@ -54,7 +54,7 @@ public class FactoryMachine extends Machine {
             return;
         }
         // Increment progress
-        progress += 100 * this.speedMultiplier;
+        progress += this.BaseSpeed * this.speedMultiplier;
 
         // Check if recipe is complete
         if (progress >= 100) {

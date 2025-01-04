@@ -6,9 +6,11 @@ import java.util.Map;
 
 import Entities.Entity;
 import core.GameModel;
+import core.GlobalSetting;
 
 public abstract class Machine extends Entity {
     public static final Map<String, MachineAttributes> MACHINE_TYPES = new HashMap<>();
+    protected int BaseSpeed = GlobalSetting.getBaseSpeed();
 
     static {
         MACHINE_TYPES.put("Basic", new MachineAttributes(50, 1.0, false));
