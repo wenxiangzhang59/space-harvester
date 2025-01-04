@@ -20,9 +20,10 @@ public class SettingsPanel extends JFrame {
 
         // Create components for settings
         JLabel speedLabel = new JLabel("Base Speed:");
-        JSpinner speedSpinner = new JSpinner(new SpinnerNumberModel(GlobalSetting.baseSpeed, 1, 10, 1)); // Use the
-                                                                                                         // current
-                                                                                                         // static value
+        JSpinner speedSpinner = new JSpinner(new SpinnerNumberModel(GlobalSetting.baseSpeed, 1, 1000, 1)); // Use the
+                                                                                                           // current
+                                                                                                           // static
+                                                                                                           // value
 
         JLabel gridLabel = new JLabel("Show Grid:");
         JCheckBox gridCheckBox = new JCheckBox();

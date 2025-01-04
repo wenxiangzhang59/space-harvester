@@ -12,7 +12,10 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseAdapter;
 
+import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
+import javax.swing.JPopupMenu;
+import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 import java.awt.event.MouseEvent;
@@ -346,18 +349,43 @@ public class GameController {
     class MouseHandler extends MouseAdapter {
         @Override
         public void mouseClicked(MouseEvent e) {
-            int gridSize = model.getGrid().getGridSize();
-            int cellSize = 50;
+            // Check if right mouse button is clicked
+            if (SwingUtilities.isRightMouseButton(e)) {
+                showContextMenu(e.getX(), e.getY());
+            } else {
+                int gridSize = model.getGrid().getGridSize();
+                int cellSize = 50;
 
-            int clickedX = e.getX() / cellSize;
-            int clickedY = e.getY() / cellSize;
+                int clickedX = e.getX() / cellSize;
+                int clickedY = e.getY() / cellSize;
 
-            if (clickedX >= 0 && clickedX < gridSize && clickedY >= 0 && clickedY < gridSize) {
-                Point target = new Point(clickedX, clickedY);
-                if (model.getGrid().getEntityAt(target) == null) {
-                    findAndMovePlayerToTarget(target);
+                if (clickedX >= 0 && clickedX < gridSize && clickedY >= 0 && clickedY < gridSize) {
+                    Point target = new Point(clickedX, clickedY);
+                    if (model.getGrid().getEntityAt(target) == null) {
+                        findAndMovePlayerToTarget(target);
+                    }
                 }
             }
+        }
+
+        private void showContextMenu(int x, int y) {
+            JPopupMenu contextMenu = new JPopupMenu();
+
+            // Option to place a machine
+            JMenuItem placeMachineItem = new JMenuItem("Place Machine");
+            KeyHandler keyHandler = new KeyHandler();
+            placeMachineItem.addActionListener(e -> keyHandler.handlePlaceMachine());
+
+            // Option to open inventory
+            JMenuItem openInventoryItem = new JMenuItem("Open Inventory");
+            openInventoryItem.addActionListener(e -> keyHandler.toggleInventoryView());
+
+            // Add options to the context menu
+            contextMenu.add(placeMachineItem);
+            contextMenu.add(openInventoryItem);
+
+            // Show the context menu at the mouse position
+            contextMenu.show(view, x, y);
         }
 
         private void findAndMovePlayerToTarget(Point target) {
@@ -380,8 +408,7 @@ public class GameController {
                             current.x + direction.getOffset().x,
                             current.y + direction.getOffset().y);
 
-                    if (visited.contains(neighbor) || model.getGrid().getEntityAt(neighbor) != null ||
-                            model.getGrid().getEntityAt(neighbor) != null) {
+                    if (visited.contains(neighbor) || model.getGrid().getEntityAt(neighbor) != null) {
                         continue;
                     }
 
