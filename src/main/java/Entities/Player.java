@@ -3,6 +3,10 @@ package Entities;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Point;
+import java.io.File;
+import java.io.IOException;
+
+import javax.imageio.ImageIO;
 
 import core.Grid;
 import inventory.Inventory;
@@ -21,6 +25,8 @@ public class Player extends Entity {
     private Direction direction;
     // Indicates wether the player can move(like collecting laborious resources)
     private boolean isBlocked;
+    private static final String PLAYER_IMAGE_PATH = "src\\main\\resources\\Player.png";
+    private java.awt.image.BufferedImage playerImage;
 
     private final Inventory inventory;
 
@@ -35,6 +41,8 @@ public class Player extends Entity {
         this.direction = startDirection;
         this.isBlocked = false;
         this.inventory = new Inventory();
+
+        loadPlayerImage();
     }
 
     public Player(Point startPosition, Direction startDirection, Inventory inventory) {
@@ -42,6 +50,8 @@ public class Player extends Entity {
         this.direction = startDirection;
         this.isBlocked = false;
         this.inventory = inventory;
+
+        loadPlayerImage();
     }
 
     /**
@@ -127,10 +137,29 @@ public class Player extends Entity {
         return direction;
     }
 
+    /**
+     * Loads the player image from a file.
+     */
+    private void loadPlayerImage() {
+        try {
+            // Replace with the path to your player image
+            playerImage = ImageIO.read(new File(PLAYER_IMAGE_PATH));
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.err.println("Failed to load player image.");
+        }
+    }
+
     @Override
     public void render(Graphics g) {
-        g.setColor(Color.RED);
-        g.fillOval(position.x * 50 + 5, position.y * 50 + 5, 40, 40);
+        if (playerImage != null) {
+            // Draw the player image
+            g.drawImage(playerImage, position.x * 50, position.y * 50, 50, 50, null);
+        } else {
+            // Fallback: Draw a simple oval if the image fails to load
+            g.setColor(Color.RED);
+            g.fillOval(position.x * 50 + 5, position.y * 50 + 5, 40, 40);
+        }
 
         // Draw player direction indicator
         g.setColor(Color.YELLOW);
