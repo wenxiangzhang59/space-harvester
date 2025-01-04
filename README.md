@@ -42,6 +42,8 @@
 - **⏺️ Space Bar**: Interact with the tile in the current direction.
 - **📁 I**: Open the inventory view.
 - **🏗️ P**: Place a machine on the grid.
+- **🖱️ Left Mouse Button**: Automatically pathfind and move to the clicked position.
+- **🖱️ Right Mouse Button**: Open the context menu to place a machine or open the inventory.
 
 ## 🕹️ Gameplay Mechanics
 
