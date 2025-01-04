@@ -78,3 +78,6 @@
 ## 👩‍💻 Credits
 
 Developed by Wenxiang Zhang as a demonstration of a grid-based resource management game using Java Swing and the MVC architecture.
+
+**Special Thanks**: 
+- To my sister for her incredible contributions to the game's artwork, including stunning sbackgrounds and character designs! 🎨❤️
