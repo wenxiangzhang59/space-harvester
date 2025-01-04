@@ -91,4 +91,4 @@ Developed by Wenxiang Zhang as a demonstration of a grid-based resource manageme
 
 **Special Thanks**:
 
-- To my sister for her incredible contributions to the game's artwork, including stunning sbackgrounds and character designs! 🎨❤️
+- To my sister for her incredible contributions to the game's artwork, including stunning backgrounds and character designs! 🎨❤️
