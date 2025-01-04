@@ -1,6 +1,8 @@
 package panels;
 
+import javax.imageio.ImageIO;
 import javax.swing.*;
+import java.awt.image.BufferedImage;
 
 import Entities.Entity.Direction;
 import Entities.Player;
@@ -13,29 +15,43 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.IOException;
+import java.io.File;
 
 public class WelcomeScreen {
 
+    private static String backgroundImagePath = "src\\main\\resources\\WelcomePanel.png";
     private JFrame frame;
+    private BufferedImage backgroundImage;
 
     public WelcomeScreen() {
+        loadBackgroundImage(); // Load the background image
         initialize();
+    }
+
+    private void loadBackgroundImage() {
+        try {
+            // Replace with the path to your image
+            backgroundImage = ImageIO.read(new File(backgroundImagePath));
+        } catch (IOException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(null, "Failed to load background image.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void initialize() {
         frame = new JFrame("Welcome to Space Harvester");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(600, 400); // Increase the size of the welcome screen
+        frame.setSize(800, 600); // Set the size of the welcome screen
         frame.setLayout(new BorderLayout());
 
         // Center the frame on the screen
         frame.setLocationRelativeTo(null);
 
         JLabel titleLabel = new JLabel("Welcome to Space Harvester", SwingConstants.CENTER);
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 24)); // Increase font size for better visibility
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 24)); // Adjust font size for better visibility
         frame.add(titleLabel, BorderLayout.NORTH);
 
-        JPanel buttonPanel = new JPanel();
+        BackgroundPanel buttonPanel = new BackgroundPanel(); // Use the custom panel for background
         buttonPanel.setLayout(new GridBagLayout()); // Use GridBagLayout to center buttons
 
         GridBagConstraints gbc = new GridBagConstraints();
@@ -48,33 +64,10 @@ public class WelcomeScreen {
         JButton settingsButton = createStyledButton("Settings");
         JButton exitButton = createStyledButton("Exit");
 
-        continueButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleContinueGame();
-            }
-        });
-
-        newGameButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleNewGame();
-            }
-        });
-
-        settingsButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleSettings();
-            }
-        });
-
-        exitButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                System.exit(0);
-            }
-        });
+        continueButton.addActionListener(e -> handleContinueGame());
+        newGameButton.addActionListener(e -> handleNewGame());
+        settingsButton.addActionListener(e -> handleSettings());
+        exitButton.addActionListener(e -> System.exit(0));
 
         buttonPanel.add(continueButton, gbc);
         gbc.gridy++;
@@ -98,15 +91,12 @@ public class WelcomeScreen {
     private void handleContinueGame() {
         // Logic to load and continue the saved game
         System.out.println("Continuing saved game...");
-        // Close the welcome screen
-        frame.dispose();
-
-        // Start a new game
+        frame.dispose(); // Close the welcome screen
         SwingUtilities.invokeLater(() -> {
             try {
                 GameModel model = GameModel.loadGame("./savedGames/saved_game.txt");
                 GameView view = new GameView(model);
-                new GameController(model, view); // Connect the controller
+                new GameController(model, view);
             } catch (IOException ex) {
                 ex.printStackTrace();
                 JOptionPane.showMessageDialog(frame, "Failed to load saved game.", "Error", JOptionPane.ERROR_MESSAGE);
@@ -117,14 +107,10 @@ public class WelcomeScreen {
     private void handleNewGame() {
         // Logic to start a new game
         System.out.println("Starting a new game...");
-        // Close the welcome screen
-        frame.dispose();
-
-        // Start a new game
+        frame.dispose(); // Close the welcome screen
         SwingUtilities.invokeLater(() -> {
-            Grid grid = new Grid(20); // Initialize a new grid with a size of 20
+            Grid grid = new Grid(20); // Initialize a new grid with size 20
             Player player = new Player(new Point(0, 0), Direction.DOWN); // Create a new player at the starting position
-
             GameModel model = new GameModel(grid, player);
             GameView view = new GameView(model);
             new GameController(model, view); // Connect the controller
@@ -134,10 +120,21 @@ public class WelcomeScreen {
     private void handleSettings() {
         // Open the settings window
         System.out.println("Opening settings...");
-        // Replace with actual settings page logic
     }
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new WelcomeScreen());
+    }
+
+    // Custom panel class for rendering a background image
+    private class BackgroundPanel extends JPanel {
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            if (backgroundImage != null) {
+                // Draw the background image scaled to fit the panel
+                g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
+            }
+        }
     }
 }
