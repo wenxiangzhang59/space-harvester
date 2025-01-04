@@ -118,8 +118,9 @@ public class WelcomeScreen {
     }
 
     private void handleSettings() {
-        // Open the settings window
+        // opens the settings panel
         System.out.println("Opening settings...");
+        SwingUtilities.invokeLater(() -> new SettingsPanel());
     }
 
     public static void main(String[] args) {
