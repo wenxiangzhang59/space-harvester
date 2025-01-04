@@ -12,6 +12,7 @@ import javax.swing.JPanel;
 
 import Entities.Entity;
 import core.GameModel;
+import core.GlobalSetting;
 
 public class GamePanel extends JPanel {
     private final GameModel model;
@@ -42,12 +43,14 @@ public class GamePanel extends JPanel {
             g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
         }
 
-        // Draw grid lines
-        int gridSize = model.getGrid().getGridSize();
-        g.setColor(new Color(200, 200, 200, 128)); // Use semi-transparent light gray for grid lines
-        for (int i = 0; i <= gridSize; i++) {
-            g.drawLine(i * 50, 0, i * 50, gridSize * 50);
-            g.drawLine(0, i * 50, gridSize * 50, i * 50);
+        // Draw grid lines if enabled
+        if (GlobalSetting.isShowGrid()) {
+            int gridSize = model.getGrid().getGridSize();
+            g.setColor(new Color(200, 200, 200, 128)); // Use semi-transparent light gray for grid lines
+            for (int i = 0; i <= gridSize; i++) {
+                g.drawLine(i * 50, 0, i * 50, gridSize * 50);
+                g.drawLine(0, i * 50, gridSize * 50, i * 50);
+            }
         }
 
         // Draw entities
