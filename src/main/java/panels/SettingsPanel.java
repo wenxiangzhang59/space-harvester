@@ -38,9 +38,12 @@ public class SettingsPanel extends JFrame {
         JButton saveButton = new JButton("Save");
         saveButton.addActionListener(e -> {
             // Update global static settings
-            GlobalSetting.baseSpeed = (Integer) speedSpinner.getValue();
-            GlobalSetting.showGrid = gridCheckBox.isSelected();
-            GlobalSetting.initialPlayerMoney = (Integer) moneySpinner.getValue();
+            GlobalSetting.setBaseSpeed((Integer) speedSpinner.getValue());
+            GlobalSetting.setShowGrid(gridCheckBox.isSelected());
+            GlobalSetting.setInitialPlayerMoney((Integer) moneySpinner.getValue());
+
+            // System.out.println("Player money: " + (Integer) moneySpinner.getValue());
+            System.out.println("Player money: " + GlobalSetting.getInitialPlayerMoney());
 
             JOptionPane.showMessageDialog(this, "Settings saved successfully!");
             dispose(); // Close the settings window
