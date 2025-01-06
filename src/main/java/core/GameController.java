@@ -56,7 +56,8 @@ public class GameController {
     private void setUpMachineTimer() {
         Timer timer = new Timer(1000, e -> {
             for (Entity entity : model.getGrid().getAllEntities()) {
-                if (entity instanceof Machine machine) {
+                if (entity instanceof Machine) {
+                    Machine machine = (Machine) entity;
                     machine.performAction();
 
                     if (machine.isFragile() && !machine.isBroken()) {
@@ -155,7 +156,8 @@ public class GameController {
                     !targetPosition.equals(model.getPlayer().getPosition())) {
 
                 // Handle resource selection if the machine is a HarvestMachine
-                if (selectedMachine instanceof HarvestMachine harvestMachine) {
+                if (selectedMachine instanceof HarvestMachine) {
+                    HarvestMachine harvestMachine = (HarvestMachine) selectedMachine;
                     Point selectedResource = selectTargetResource(harvestMachine, targetPosition);
                     if (selectedResource == null) {
                         return; // Cancel machine placement if no resource is selected
@@ -164,7 +166,8 @@ public class GameController {
                 }
 
                 // Handle FactoryMachine logic
-                if (selectedMachine instanceof FactoryMachine factoryMachine) {
+                if (selectedMachine instanceof FactoryMachine) {
+                    FactoryMachine factoryMachine = (FactoryMachine) selectedMachine;
                     Recipe selectedRecipe = selectRecipe();
                     if (selectedRecipe == null) {
                         return; // Player cancelled recipe selection
@@ -237,25 +240,31 @@ public class GameController {
         private void handleInteraction() {
             Entity entity = model.getEntityInDirection();
 
-            if (entity instanceof Resource resource) {
-                if (resource instanceof LaboriousResource laboriousResource) {
+            if (entity instanceof Resource) {
+                Resource resource = (Resource) entity;
+                if (resource instanceof LaboriousResource) {
+                    LaboriousResource laboriousResource = (LaboriousResource) resource;
                     handleLaboriousResource(laboriousResource);
-                } else if (resource instanceof TimedResource timedResource) {
+                } else if (resource instanceof TimedResource) {
+                    TimedResource timedResource = (TimedResource) resource;
                     handleTimedResource(timedResource);
                 }
-            } else if (entity instanceof Market market) {
+            } else if (entity instanceof Market) {
+                Market market = (Market) entity;
                 new MarketView(market, model.getPlayer().getInventory());
-            } else if (entity instanceof Machine machine) {
-
+            } else if (entity instanceof Machine) {
+                Machine machine = (Machine) entity;
                 if (machine.isBroken()) {
                     machine.setBroken(false);
                     JOptionPane.showMessageDialog(view, "Machine is Fixed!");
                     return;
                 }
 
-                if (machine instanceof HarvestMachine harvestMachine) {
+                if (machine instanceof HarvestMachine) {
+                    HarvestMachine harvestMachine = (HarvestMachine) machine;
                     new HarvestMachineInventoryView(harvestMachine);
-                } else if (machine instanceof FactoryMachine factoryMachine) {
+                } else if (machine instanceof FactoryMachine) {
+                    FactoryMachine factoryMachine = (FactoryMachine) machine;
                     new FactoryMachineView(factoryMachine);
 
                 }
